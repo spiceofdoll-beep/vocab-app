@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손글씨 인식 채점 실험</title>
+<style>
+  body{font-family:-apple-system,sans-serif;max-width:720px;margin:0 auto;padding:16px;font-size:18px;color:#222}
+  h1{font-size:22px} .muted{color:#777;font-size:15px}
+  .card{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
+  .target{font-size:34px;font-weight:700;letter-spacing:1px;margin:8px 0}
+  .tag{display:inline-block;background:#eee;border-radius:6px;padding:2px 8px;font-size:14px;margin-right:6px}
+  .miss{background:#fde2e2} .ko{background:#e2ecfd}
+  input{font-size:30px;width:100%;box-sizing:border-box;padding:14px;border:2px solid #999;border-radius:10px}
+  button{font-size:18px;padding:10px 16px;border-radius:10px;border:1px solid #888;background:#fff;margin:4px 4px 0 0}
+  button.main{background:#222;color:#fff}
+  select{font-size:18px;padding:6px}
+  table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid #ddd;padding:4px}
+  .ok{color:#1a7f37;font-weight:700} .bad{color:#c62828;font-weight:700}
+</style>
+</head>
+<body>
+<h1>손글씨 인식(Scribble) 채점 실험</h1>
+<p class="muted">애플펜슬로 아래 칸에 <b>보이는 그대로</b> 써 주세요. 빨간 표시 단어는 일부러 틀린 철자예요. 틀린 그대로 써야 해요.</p>
+
+<div class="card">
+  입력칸 설정:
+  <select id="variant">
+    <option value="A">A: 기본 입력칸</option>
+    <option value="B">B: 자동 수정·대문자·맞춤법 끄기</option>
+    <option value="C">C: B + 영어 지정(lang=en)</option>
+  </select>
+  <span class="muted">한 설정으로 단어 목록을 끝까지 한 뒤 다음 설정으로 바꿔요.</span>
+</div>
+
+<div class="card">
+  <div><span id="num" class="tag"></span><span id="kind" class="tag"></span></div>
+  <div class="target" id="target"></div>
+  <div id="slot"></div>
+  <div>
+    <button class="main" id="next">다음</button>
+    <button id="clear">지우고 다시</button>
+  </div>
+  <p class="muted" id="live"></p>
+</div>
+
+<div class="card">
+  <b>결과</b> <span id="summary"></span>
+  <div><button id="copy">결과 복사(CSV)</button><button id="reset">결과 모두 지우기</button></div>
+  <table id="tbl"><thead><tr><th>설정</th><th>써야 할 것</th><th>인식된 것</th><th>그대로?</th><th>자동 교체</th><th>걸린 초</th></tr></thead><tbody></tbody></table>
+</div>
+
+<script>
+// 써야 할 것: t, 종류: ok(바른 철자) / miss(일부러 틀린 철자) / ko(한글 뜻)
+const WORDS = [
+  {t:'because',k:'ok'},{t:'recieve',k:'miss'},{t:'friend',k:'ok'},{t:'beleive',k:'miss'},
+  {t:'library',k:'ok'},{t:'seperate',k:'miss'},{t:'tomorrow',k:'ok'},{t:'freind',k:'miss'},
+  {t:'interesting',k:'ok'},{t:'becuase',k:'miss'},{t:'environment',k:'ok'},{t:'goverment',k:'miss'},
+  {t:'Wednesday',k:'ok'},{t:'libary',k:'miss'},{t:'vegetable',k:'ok'},{t:'tommorow',k:'miss'},
+  {t:'temperature',k:'ok'},{t:'intresting',k:'miss'},{t:'comfortable',k:'ok'},{t:'wierd',k:'miss'},
+  {t:'although',k:'ok'},{t:'ancient',k:'ok'},{t:'neighbor',k:'ok'},{t:'favorite',k:'ok'},
+  {t:'dangerous',k:'ok'},{t:'language',k:'ok'},{t:'knowledge',k:'ok'},{t:'February',k:'ok'},
+  {t:'experience',k:'ok'},{t:'different',k:'ok'},
+  {t:'도서관',k:'ko'},{t:'환경',k:'ko'},{t:'흥미로운',k:'ko'},{t:'중요한',k:'ko'},{t:'편안한',k:'ko'}
+];
+const KIND = {ok:'바른 철자', miss:'일부러 틀린 철자', ko:'한글 뜻'};
+const KEY = 'scribble_test_results';
+let results = JSON.parse(localStorage.getItem(KEY) || '[]');
+let i = 0, replaced = false, started = 0, input;
+
+const $ = s => document.querySelector(s);
+
+function makeInput(){
+  const v = $('#variant').value;
+  input = document.createElement('input');
+  input.type = 'text';
+  if (v === 'B' || v === 'C') {
+    input.setAttribute('autocorrect','off');
+    input.setAttribute('autocapitalize','off');
+    input.setAttribute('autocomplete','off');
+    input.setAttribute('spellcheck','false');
+  }
+  if (v === 'C') input.setAttribute('lang','en');
+  // 기기가 써 놓은 글자를 다른 낱말로 바꾸면 insertReplacementText 같은 이벤트가 올 수 있어요(가설)
+  input.addEventListener('beforeinput', e => {
+    if (!started) started = Date.now();
+    if (/Replacement/.test(e.inputType)) replaced = true;
+    $('#live').textContent = '마지막 입력 종류: ' + e.inputType;
+  });
+  $('#slot').replaceChildren(input);
+  replaced = false; started = 0;
+}
+
+function show(){
+  const w = WORDS[i % WORDS.length];
+  $('#num').textContent = (i % WORDS.length + 1) + ' / ' + WORDS.length;
+  $('#kind').textContent = KIND[w.k];
+  $('#kind').className = 'tag ' + (w.k === 'miss' ? 'miss' : w.k === 'ko' ? 'ko' : '');
+  $('#target').textContent = w.t;
+  makeInput();
+  $('#live').textContent = '';
+}
+
+function record(){
+  const w = WORDS[i % WORDS.length];
+  const got = input.value.trim();
+  results.push({
+    variant: $('#variant').value, target: w.t, kind: w.k, got,
+    same: got === w.t, sameIgnoreCase: got.toLowerCase() === w.t.toLowerCase(),
+    replaced, secs: started ? Math.round((Date.now() - started) / 100) / 10 : null,
+    at: new Date().toISOString()
+  });
+  localStorage.setItem(KEY, JSON.stringify(results));
+  i++; render(); show();
+}
+
+function render(){
+  const tb = $('#tbl tbody');
+  tb.replaceChildren(...results.slice().reverse().map(r => {
+    const tr = document.createElement('tr');
+    [r.variant, r.target, r.got || '(빈칸)', r.sameIgnoreCase ? '✓' : '✗', r.replaced ? '있음' : '', r.secs ?? '']
+      .forEach((x, j) => { const td = document.createElement('td'); td.textContent = x;
+        if (j === 3) td.className = r.sameIgnoreCase ? 'ok' : 'bad'; tr.appendChild(td); });
+    return tr;
+  }));
+  const parts = ['A','B','C'].map(v => {
+    const rs = results.filter(r => r.variant === v); if (!rs.length) return '';
+    const rate = k => { const x = rs.filter(r => r.kind === k); return x.length ? x.filter(r => r.sameIgnoreCase).length + '/' + x.length : '-'; };
+    return `${v}: 바른 철자 ${rate('ok')}, 틀린 철자 유지 ${rate('miss')}, 한글 ${rate('ko')}`;
+  }).filter(Boolean);
+  $('#summary').textContent = parts.join(' · ');
+}
+
+$('#next').onclick = record;
+$('#clear').onclick = makeInput;
+$('#variant').onchange = () => { i = 0; show(); };
+$('#reset').onclick = () => { if (confirm('결과를 모두 지울까요?')) { results = []; localStorage.removeItem(KEY); render(); } };
+$('#copy').onclick = async () => {
+  const head = 'variant,target,kind,got,same_ignore_case,replaced,secs';
+  const csv = [head, ...results.map(r => [r.variant, r.target, r.kind, JSON.stringify(r.got), r.sameIgnoreCase, r.replaced, r.secs ?? ''].join(','))].join('\n');
+  try { await navigator.clipboard.writeText(csv); alert('복사했어요. 메모나 Claude에 붙여 넣으면 돼요.'); }
+  catch { prompt('아래 내용을 길게 눌러 복사해 주세요', csv); }
+};
+render(); show();
+</script>
+</body>
+</html>
