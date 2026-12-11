@@ -67,11 +67,9 @@ td.x{width:44px}td.x button{border:0;min-height:40px;padding:0;width:40px;color:
 .qno{font:28px "Nanum Pen Script";color:var(--red)}
 .qhint{font-size:15px;color:var(--mute);margin:2px 0 4px}
 .qword{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.15;margin:4px 0 14px;word-break:keep-all;overflow-wrap:anywhere}
-.pad{position:relative;width:100%;aspect-ratio:2.3/1;min-height:180px;border-radius:12px;background:#fffdf7;border:2px solid #e2dccd;
-background-image:repeating-linear-gradient(transparent 0 calc(50% - 1px),#c9d8ef calc(50% - 1px) 50%),linear-gradient(90deg,transparent 46px,#f3b7b4 46px 48px,transparent 48px);
-touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
-.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.pad .ph{position:absolute;left:62px;top:12px;color:#b8b2a4;font-size:15px;pointer-events:none}
+.ans{display:block;width:100%;height:clamp(110px,18vh,150px);font:500 clamp(30px,5vw,40px)/1.3 "Noto Sans KR",sans-serif;padding:0 18px;border-radius:12px;border:2px solid #e2dccd;background:#fffdf7;color:#1c2230}
+.ans::placeholder{color:#8a8477;font-size:17px;font-weight:400}
+.res .ans{height:96px;font-size:28px}
 .tools{display:flex;gap:8px;justify-content:space-between;margin:10px 0 0;flex-wrap:wrap}
 .tool{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
 .tool button{border:0;border-radius:0;min-height:44px;font-weight:500;background:var(--paper);color:var(--ink)}
@@ -79,7 +77,6 @@ touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .clrlink{border:0;background:none;min-height:44px;padding:0 6px;font:500 14px "Noto Sans KR";color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .clrlink.ask{color:#fff;background:var(--red);text-decoration:none;padding:0 12px;border-radius:8px}
 .ring{position:absolute;left:0;top:0;border:2px solid #d9302c;background:rgba(217,48,44,.08);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%)}
-.pad.erasing{cursor:cell}
 .dots{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
 .dots button{min-height:36px;min-width:36px;padding:0;border-radius:50%;border:2px solid var(--rule);font:500 13px "Noto Sans KR"}
 .dots button.done{background:var(--hi);border-color:var(--hi);color:#1c2230}
@@ -90,15 +87,15 @@ touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .score .big svg{position:absolute;inset:-6px -4px;width:calc(100% + 8px);height:calc(100% + 12px);overflow:visible}
 .score p{margin:0}
 .res{list-style:none;margin:16px 0;padding:0}
-.res li{display:grid;grid-template-columns:56px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.res li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
 .res .mk{width:56px;height:56px;border:0;padding:0;background:none;min-height:0}
 .res .mk svg{width:56px;height:56px}
 .res .w{font-weight:700;font-size:18px}
 .res .a{font-size:15px;color:var(--mute)}
 .res .a b{color:var(--ink)}
 .res .nt{font-size:14px;color:var(--red)}
-.res img{width:150px;height:auto;border-radius:6px;background:#fff;border:1px solid var(--rule)}
-@media(max-width:560px){.res li{grid-template-columns:48px minmax(0,1fr)}.res img{grid-column:2;width:100%;max-width:220px}.res .mk,.res .mk svg{width:48px;height:48px}.pad .ph{left:58px}}
+.res .edit{grid-column:1/-1}
+@media(max-width:560px){.res li{grid-template-columns:48px minmax(0,1fr)}.res .rw{grid-column:2;justify-self:start}.res .mk,.res .mk svg{width:48px;height:48px}}
 .busy{position:fixed;inset:0;background:rgba(20,22,25,.55);display:none;place-items:center;z-index:9;padding:20px}
 .busy.on{display:grid}
 .busy div{background:var(--paper);border-radius:16px;padding:26px 30px;text-align:center;max-width:340px}
@@ -250,21 +247,14 @@ h3.sec{font-size:17px;margin:22px 0 4px}
   <div class="qtop"><span class="qno" id="qno"></span><button class="ghost" id="toGrade" style="min-height:40px">채점하기</button></div>
   <div class="qhint" id="qhint"></div>
   <div class="qword" id="qword"></div>
-  <div class="pad" id="pad"><span class="ph" id="ph">여기에 애플펜슬이나 손가락으로 써 보세요</span><canvas id="cv"></canvas><div class="ring" id="ring"></div></div>
-  <div class="tools">
-    <div class="row">
-      <div class="tool" role="group" aria-label="펜 지우개 전환"><button id="mPen" class="on" aria-pressed="true">✏️ 펜</button><button id="mEr" aria-pressed="false">🧽 지우개</button></div>
-      <button class="ghost" id="undo">↶ 한 획 취소</button>
-    </div>
-    <button class="clrlink" id="clr">전체 지우기</button>
-  </div>
-  <div class="row" style="justify-content:space-between;margin-top:6px"><span class="note" id="penNote" style="margin:0"></span><button class="clrlink" id="touchTg" data-touchtg hidden>🖐 손가락으로도 쓰기: 끔</button></div>
+  <div id="ansSlot"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="clrlink" id="clr">지우고 다시 쓰기</button></div>
   <div class="nav"><button id="prev">← 이전</button><button class="main" id="next">다음 →</button></div>
   <div class="dots" id="dots"></div>
 </div></section>
 
 <section id="s4"><div class="card">
-  <div class="score"><div class="big" id="big"></div><div><p id="scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">동그라미나 빗금을 누르면 정답/오답을 바꿀 수 있어요.</p></div></div>
+  <div class="score"><div class="big" id="big"></div><div><p id="scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">글자가 잘못 인식됐으면 "다시 쓰기"를 눌러요. 동그라미나 빗금을 누르면 정답/오답을 바꿀 수 있어요.</p></div></div>
   <div class="row"><button class="red" id="retryWrong">틀린 것만 다시 풀기</button><button id="retryAll">처음부터 다시</button><button class="ghost" id="backWords">단어 목록으로</button></div>
   <ul class="res" id="res"></ul>
 </div></section>
@@ -375,7 +365,7 @@ let words=curSet().words;
 const isSampleInit=sets.length===1&&sets[0].name==='예시 단어장';
 let settings=Object.assign({dir:'en2ko',shuffle:true,wrongOnly:false},store.get('settings',{}));
 if(settings.count==='wrong')settings.wrongOnly=true;delete settings.count;
-let quizHist=null,quiz=[],cur=0,step=1,sample=null,penSeen=false,drawing=null;
+let quizHist=null,quiz=[],cur=0,step=1,sample=null,penSeen=false;
 
 const busy=(t)=>{$('#busyTxt').textContent=t||'';$('#busy').classList.toggle('on',!!t)};
 const saveWords=()=>{curSet().words=words;store.set('sets',sets);store.set('cur',curId)};
@@ -398,7 +388,7 @@ const stat=en=>curSet().stats[en.toLowerCase()]||{w:0,c:0};
 const bump=(en,ok,d=1)=>{const st=curSet().stats;const k=en.toLowerCase();const o=st[k]||{w:0,c:0};if(ok)o.c=Math.max(0,o.c+d);else o.w=Math.max(0,o.w+d);st[k]=o};
 const go=n=>{step=n;if(canSpeak)try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(_){};document.querySelectorAll('#wordApp > section').forEach((s,i)=>s.classList.toggle('on',i+1===n));
   document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===n));
-  if(n===2)renderWords();if(n===3){showQ();requestAnimationFrame(sizePad)}window.scrollTo({top:0,behavior:'smooth'})};
+  if(n===2)renderWords();if(n===3)showQ();window.scrollTo({top:0,behavior:'smooth'})};
 const enableSteps=()=>{const b=document.querySelectorAll('.steps button');b[2].disabled=!quiz.length;b[3].disabled=!quiz.some(q=>q.res)};
 
 /* ---------- 문항 수 ---------- */
@@ -493,83 +483,36 @@ const makeQuiz=list=>{
   if(settings.shuffle)shuffle(l);
   const n=cntVal();if(n===false)return;if(n)l=l.slice(0,n);
   const d=settings.dir;
-  quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',strokes:[],res:null}));
-  cur=0;enableSteps();go(3);
+  quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',answer:'',res:null}));
+  cur=0;quizHist=null;enableSteps();go(3);
 };
 
-/* ---------- 필기 패드 ---------- */
-const cv=$('#cv'),pad=$('#pad');let ctx=cv.getContext('2d'),W=0,H=0;
+/* ---------- 펜 공통 (백지테스트 캔버스) ---------- */
 const INK='#1c2230';
-let mode='pen',allowTouch=false;
-const lw=(p,w)=>w*0.0075*(0.55+(p||.5)*0.9);
-const ERW=w=>Math.max(28,w*0.05);
-const hasInk=q=>q.strokes.some(s=>!s.erase);
-const seg=(c,s,a,b,w,h)=>{c.globalCompositeOperation=s.erase?'destination-out':'source-over';c.strokeStyle=INK;c.lineCap='round';c.lineJoin='round';
-  c.lineWidth=s.erase?ERW(w):lw(b[2],w);c.beginPath();c.moveTo(a[0]*w,a[1]*h);c.lineTo(b[0]*w,b[1]*h);c.stroke();c.globalCompositeOperation='source-over'};
-const drawStroke=(c,s,w,h)=>{const P=s.pts;
-  if(P.length===1){c.globalCompositeOperation=s.erase?'destination-out':'source-over';c.fillStyle=INK;c.beginPath();c.arc(P[0][0]*w,P[0][1]*h,s.erase?ERW(w)/2:lw(P[0][2],w)/1.6,0,7);c.fill();c.globalCompositeOperation='source-over';return}
-  for(let i=1;i<P.length;i++)seg(c,s,P[i-1],P[i],w,h)};
-const redraw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);const d=window.devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);
-  const q=quiz[cur];if(q)q.strokes.forEach(s=>drawStroke(ctx,s,W,H));$('#ph').style.display=q&&hasInk(q)?'none':''};
-const sizePad=()=>{const r=pad.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);redraw()};
-const padRO=new ResizeObserver(sizePad);padRO.observe(pad);
-const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,e.pointerType==='mouse'?.5:(e.pressure||.5)]};
-const ring=$('#ring');
-const moveRing=e=>{if(mode!=='erase'){ring.style.display='none';return}const r=cv.getBoundingClientRect();const d=ERW(W);
-  ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';ring.style.display='block'};
-const markPen=()=>{penSeen=true;['#penNote','#bPenNote'].forEach(k=>$(k).textContent='✏️ 펜 인식됨 · 손바닥은 무시해요');touchUI()};
+let allowTouch=false;
+const markPen=()=>{penSeen=true;$('#bPenNote').textContent='✏️ 펜 인식됨 · 손바닥은 무시해요';touchUI()};
 const touchUI=()=>document.querySelectorAll('[data-touchtg]').forEach(b=>{b.hidden=!penSeen;b.textContent='🖐 손가락으로도 쓰기: '+(allowTouch?'켬':'끔')});
-cv.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='pen'&&!penSeen)markPen();
-  if(penSeen&&!allowTouch&&e.pointerType==='touch')return;
-  if(drawing)return;
-  const q=quiz[cur];if(!q)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const s={pts:[pt(e)]};if(mode==='erase'){if(!q.strokes.length)return;s.erase=true}
-  q.strokes.push(s);drawing={id:e.pointerId,s};if(!s.erase)$('#ph').style.display='none';
-  const d=window.devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);drawStroke(ctx,s,W,H);moveRing(e)});
-cv.addEventListener('pointermove',e=>{moveRing(e);if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
-  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const P=drawing.s.pts;
-  const d=window.devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);
-  for(const ev of (evs.length?evs:[e])){const p=pt(ev);const l=P[P.length-1];P.push(p);seg(ctx,drawing.s,l,p,W,H)}});
-cv.addEventListener('pointerleave',e=>{if(!drawing)ring.style.display='none'});
-const endDraw=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;if(e.pointerType!=='pen'||e.type==='pointercancel')ring.style.display='none';renderDots();redraw()}};
-cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
-pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
-const renderDots=()=>{$('#dots').innerHTML=quiz.map((q,i)=>`<button data-q="${i}" class="${hasInk(q)?'done':''} ${i===cur?'cur':''}" aria-label="${i+1}번 문제">${i+1}</button>`).join('')};
+/* ---------- 답 입력칸 (아이패드 Scribble) ---------- */
+const ANS_ATTR='type="text" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false"';
+const hasAns=q=>!!q.answer.trim();
+/* 문제마다 입력칸을 새로 만들어요. 늦게 변환된 글자가 다음 문제 칸에 들어가지 않게 */
+const makeAns=q=>{$('#ansSlot').innerHTML=`<input class="ans" id="ans" ${ANS_ATTR} enterkeyhint="next" aria-label="답 쓰는 칸" placeholder="여기에 애플펜슬로 써 보세요">`;
+  const el=$('#ans');el.value=q.answer;
+  el.addEventListener('input',()=>{q.answer=el.value;renderDots()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('#next').click()}})};
+
+const renderDots=()=>{$('#dots').innerHTML=quiz.map((q,i)=>`<button data-q="${i}" class="${hasAns(q)?'done':''} ${i===cur?'cur':''}" aria-label="${i+1}번 문제">${i+1}</button>`).join('')};
 const showQ=()=>{const q=quiz[cur];if(!q)return;
   $('#qno').textContent=`${cur+1}번 / ${quiz.length}`;
   $('#qhint').textContent=q.show==='en'?'우리말 뜻을 쓰세요':q.show==='listen'?'잘 듣고 영어 단어를 쓰세요':'영어 단어를 쓰세요';
   if(q.show==='listen'){$('#qword').innerHTML='<button class="bigsay" id="qsay">🔊 다시 듣기</button>';speak(q.en)}else $('#qword').textContent=q.show==='en'?q.en:q.ko;
   $('#prev').disabled=cur===0;$('#next').textContent=cur===quiz.length-1?'채점하기 ✓':'다음 →';
   $('#next').classList.toggle('red',cur===quiz.length-1);$('#next').classList.toggle('main',cur!==quiz.length-1);
-  clrReset();setMode('pen');redraw();renderDots()};
+  makeAns(q);renderDots()};
 
 /* ---------- 채점 ---------- */
-const exportQ=(q,no)=>{const w=900,h=Math.round(900/2.3);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,w,h);
-  q.strokes.forEach(s=>{const P=s.pts;x.strokeStyle=s.erase?'#fff':'#000';x.lineCap='round';x.lineJoin='round';x.lineWidth=s.erase?ERW(w):7;
-    x.beginPath();x.moveTo(P[0][0]*w,P[0][1]*h);if(P.length===1)x.lineTo(P[0][0]*w+.1,P[0][1]*h);for(let i=1;i<P.length;i++)x.lineTo(P[i][0]*w,P[i][1]*h);x.stroke()});
-  let x0=w,y0=h,x1=0,y1=0;q.strokes.filter(s=>!s.erase).forEach(s=>s.pts.forEach(p=>{x0=Math.min(x0,p[0]*w);x1=Math.max(x1,p[0]*w);y0=Math.min(y0,p[1]*h);y1=Math.max(y1,p[1]*h)}));
-  const pd=28;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w,x1+pd);y1=Math.min(h,y1+pd);
-  const cw=x1-x0,ch=y1-y0,k=Math.min(2.2,Math.max(1,180/ch)),L=90;
-  const o=document.createElement('canvas');o.width=Math.round(cw*k)+L+20;o.height=Math.max(140,Math.round(ch*k)+20);const y=o.getContext('2d');
-  y.fillStyle='#fff';y.fillRect(0,0,o.width,o.height);y.fillStyle='#1d4ed8';y.font='bold 40px sans-serif';y.textBaseline='middle';y.fillText(no+')',12,o.height/2);
-  y.strokeStyle='#cbd5e1';y.lineWidth=2;y.beginPath();y.moveTo(L-6,8);y.lineTo(L-6,o.height-8);y.stroke();
-  y.drawImage(c,x0,y0,cw,ch,L,(o.height-ch*k)/2,cw*k,ch*k);
-  q.img=o.toDataURL('image/png');return new Promise(r=>o.toBlob(r,'image/png'))};
-
-/* 1단계: 정답을 알려주지 않고 손글씨만 그대로 읽기 (정답 쪽으로 끼워 맞추는 것 방지) */
-const READ=items=>`첨부한 이미지 ${items.length}장은 학생이 손으로 쓴 단어 시험 답안이야. 각 이미지 왼쪽에 파란색으로 문항 번호가 있어.
-각 답안에 쓰인 글자를 보이는 그대로 옮겨 적어.
-- 철자가 틀려 보여도 절대 고치거나 맞는 단어로 바꾸지 마. 쓴 그대로 적어.
-- 지운 흔적, 줄 긋고 고친 부분은 최종으로 남은 글자만 적어.
-- 정말 못 읽는 글자만 ?로 적어.
-- 각 문항의 글자 종류: ${items.map((o,k)=>`${k+1})${o.q.show==='en'?'한글':'영어'}`).join(' ')}
-JSON만 답해: {"answers":[{"no":1,"text":"..."}]}`;
-
-/* 2단계: 한글 뜻 중 글자가 다른 것만 의미 비교 */
+/* 한글 뜻 중 글자가 다른 것만 의미 비교 */
 const JUDGE=items=>`중학생 영어 단어 시험의 우리말 뜻 답안을 채점해. 학생 답이 정답 뜻 중 하나와 의미가 같으면 정답이야.
 - 비슷한 말, 어미·조사 차이(빌리다/빌림), '~을/~에게' 생략, 띄어쓰기 차이는 정답.
 - 뜻이 달라지면 오답(예: 빌리다 vs 빌려주다). 너무 넓거나 엉뚱한 뜻도 오답.
@@ -578,31 +521,25 @@ note: 오답이면 짧은 한 줄 이유, 정답이면 "".
 JSON만 답해: {"results":[{"no":1,"correct":true,"note":""}]}`;
 
 const alts=a=>a.split(/[,;\/·]|\s또는\s/).map(t=>t.trim()).filter(Boolean);
-const nEn=t=>t.toLowerCase().replace(/\(.*?\)/g,'').replace(/[~’']/g,'').replace(/[^a-z]/g,'');
+/* 영어: 대소문자, 앞뒤 공백, 끝의 마침표·쉼표만 무시 (둥근 따옴표는 곧은 따옴표와 같은 글자로 봄) */
+const nEn=t=>t.replace(/[‘’]/g,"'").trim().replace(/[\s.,]+$/,'').toLowerCase();
+/* 정답 쪽: 단어장에 적힌 ~ 와 (괄호)는 안 써도 맞게 */
+const enKeys=en=>[...new Set([en,...alts(en)].flatMap(a=>[a,a.replace(/\(.*?\)/g,' ').replace(/~/g,' ').replace(/\s+/g,' ')]).map(nEn).filter(Boolean))];
 const nKo=t=>t.replace(/\(.*?\)/g,'').replace(/^~?\s*(을|를|에게|에|의)\s*/,'').replace(/[\s~.\-,·…]/g,'');
 const enHint=(r,a)=>{if(!r)return'';if(r.length<a.length)return'글자가 빠졌어요';if(r.length>a.length)return'글자가 더 들어갔어요';return'철자가 달라요'};
 
-const grade=async()=>{
-  if(!quiz.length)return;
-  const todo=[];
-  for(let i=0;i<quiz.length;i++){const q=quiz[i];if(!hasInk(q)){q.img=null;q.res={read:'',ok:false,note:'답을 쓰지 않았어요'}}else{q.res=null;todo.push({q,blob:await exportQ(q,i+1)})}}
-  if(!sample){todo.forEach(o=>o.q.res={read:null,ok:null,note:'직접 채점: 정답과 비교해서 동그라미/빗금을 눌러 주세요'});enableSteps();renderRes();go(4);return}
-  let lim=4;try{const L=await sample.limits();const m=typeof L.images==='number'?L.images:(L.maxImages||L.images_per_call);if(typeof m==='number'&&m>0)lim=Math.min(4,m)}catch(_){}
+/* 영어는 기기 안에서 바로 채점. 한글 뜻은 글자 비교 후, 다른 것만 AI로 의미 비교(AI가 없으면 직접 채점) */
+const gradeList=async list=>{
+  const judge=[];
+  for(const q of list){const read=q.answer.trim();
+    if(!read){q.res={read:'',ok:false,note:'답을 쓰지 않았어요'};continue}
+    if(q.show!=='en'){const r=nEn(read),keys=enKeys(q.en);const hit=keys.includes(r);
+      q.res={read,ok:hit,note:hit?'':enHint(r,nEn(alts(q.en)[0]||q.en))}}
+    else{const r=nKo(read);const hit=alts(q.ko).some(a=>{const b=nKo(a);return b&&(b===r||(r.length>=2&&(b.includes(r)||r.includes(b))))});
+      if(hit)q.res={read,ok:true,note:''};
+      else if(!sample)q.res={read,ok:null,note:'직접 채점: 정답과 비교해서 동그라미/빗금을 눌러 주세요'};
+      else{q.res=null;judge.push({q,read})}}}
   try{
-    for(let i=0;i<todo.length;i+=lim){
-      const batch=todo.slice(i,i+lim);busy(`손글씨 읽는 중… (${Math.min(i+lim,todo.length)}/${todo.length})`);
-      const r=await sample.json(READ(batch),{images:batch.map(o=>o.blob),modelTier:'complex'});
-      const arr=(r&&r.answers)||(Array.isArray(r)?r:[]);
-      batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];o.read=m?String(m.text??'').trim():null});
-    }
-    const judge=[];
-    for(const o of todo){const q=o.q;
-      if(o.read==null){q.res={read:'?',ok:null,note:'글씨를 못 읽었어요. 직접 눌러 주세요'};continue}
-      if(!o.read||/^\?+$/.test(o.read)){q.res={read:o.read||'?',ok:false,note:'글씨를 알아보기 어려워요'};continue}
-      if(q.show!=='en'){const r=nEn(o.read);const hit=alts(q.en).some(a=>nEn(a)===r);
-        q.res={read:o.read,ok:hit,note:hit?'':enHint(r,nEn(alts(q.en)[0]||q.en))}}
-      else{const r=nKo(o.read);const hit=alts(q.ko).some(a=>{const b=nKo(a);return b&&(b===r||(r.length>=2&&(b.includes(r)||r.includes(b))))});
-        if(hit)q.res={read:o.read,ok:true,note:''};else judge.push(o)}}
     for(let i=0;i<judge.length;i+=15){
       const batch=judge.slice(i,i+15);busy('뜻 비교하는 중…');
       const r=await sample.json(JUDGE(batch),{modelTier:'default'});
@@ -610,13 +547,23 @@ const grade=async()=>{
       batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];
         o.q.res=m?{read:o.read,ok:!!m.correct,note:m.correct?'':String(m.note||'')}:{read:o.read,ok:null,note:'직접 눌러 주세요'}});
     }
-  }catch(e){todo.forEach(o=>{if(!o.q.res)o.q.res={read:o.read||'?',ok:null,note:errMsg(e)}})}
+  }catch(e){judge.forEach(o=>{if(!o.q.res)o.q.res={read:o.read,ok:null,note:errMsg(e)}})}
   busy();
-  quiz.forEach(q=>{if(q.res&&q.res.ok!=null){bump(q.en,q.res.ok);q.counted=q.res.ok}});
-  const hs=curSet().hist;hs.push({d:new Date().toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),ok:quiz.filter(q=>q.res&&q.res.ok===true).length,n:quiz.length});
-  if(hs.length>30)hs.splice(0,hs.length-30);quizHist=hs[hs.length-1];saveWords();
-  enableSteps();renderRes();go(4);
+  /* 다시 채점하면 앞의 기록을 빼고 새 결과만 남겨요 */
+  list.forEach(q=>{if(q.counted!=null)bump(q.en,q.counted,-1);q.counted=q.res.ok;if(q.res.ok!=null)bump(q.en,q.res.ok)});
 };
+const okCount=()=>quiz.filter(q=>q.res&&q.res.ok===true).length;
+const grade=async()=>{
+  if(!quiz.length)return;
+  quiz.forEach(q=>{q.edit=false});
+  await gradeList(quiz);
+  if(quizHist)quizHist.ok=okCount();
+  else{const hs=curSet().hist;quizHist={d:new Date().toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}),ok:okCount(),n:quiz.length};
+    hs.push(quizHist);if(hs.length>30)hs.splice(0,hs.length-30)}
+  saveWords();enableSteps();renderRes();go(4);
+};
+/* 다시 쓰기: 그 문제 하나만 새로 쓰고 채점 */
+const regrade=async q=>{if(!(q.draft||'').trim())return;q.answer=q.draft;q.edit=false;await gradeList([q]);if(quizHist)quizHist.ok=okCount();saveWords();renderRes()};
 
 const O='<svg viewBox="0 0 56 56" fill="none"><path d="M30 6c13 1 21 11 20 23-1 13-12 21-24 20C13 48 5 38 7 25 9 14 18 7 33 9" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/></svg>';
 const X='<svg viewBox="0 0 56 56" fill="none"><path d="M44 8L12 48" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg>';
@@ -628,11 +575,14 @@ const renderRes=()=>{
   $('#scoreTxt').textContent=un?`아직 채점 안 된 문제가 ${un}개 있어요`:pct===100?'만점! 완벽해요':pct>=80?`${pct}점 · 거의 다 왔어요`:pct>=50?`${pct}점 · 틀린 것만 한 번 더!`:`${pct}점 · 천천히 다시 외워 봐요`;
   $('#retryWrong').disabled=!quiz.some(q=>q.res&&q.res.ok!==true);
   $('#res').innerHTML=quiz.map((q,i)=>{const r=q.res||{};const ans=q.show==='en'?q.ko:q.en;
+    if(q.edit)return `<li><div class="edit"><div class="w" style="margin-bottom:8px">${i+1}. ${q.show==='listen'?'🔊 듣기 · '+esc(q.ko):esc(q.show==='en'?q.en:q.ko)}</div>
+      <input class="ans" data-ans="${i}" ${ANS_ATTR} enterkeyhint="done" aria-label="${i+1}번 답 다시 쓰는 칸" placeholder="여기에 다시 써 주세요" value="${esc(q.draft||'')}">
+      <div class="row" style="margin-top:10px"><button class="main" data-rg="${i}">채점하기</button><button class="ghost" data-rx="${i}">취소</button></div></div></li>`;
     return `<li><button class="mk" data-mk="${i}" aria-label="${i+1}번 정답 오답 바꾸기">${r.ok===true?O:r.ok===false?X:Q}</button>
     <div><div class="w">${i+1}. ${q.show==='listen'?'🔊 듣기 · '+esc(q.ko):esc(q.show==='en'?q.en:q.ko)}</div>
-    <div class="a">${r.read!=null&&r.read!==''?`읽은 답 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(ans)}</b></div>
+    <div class="a">${r.read!=null&&r.read!==''?`인식된 글자 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(ans)}</b></div>
     ${r.ok!==true&&r.note?`<div class="nt">${esc(r.note)}</div>`:''}</div>
-    ${q.img?`<img src="${q.img}" alt="${i+1}번 손글씨 답">`:'<span class="note">빈칸</span>'}</li>`}).join('');
+    ${r.ok!==true?`<button class="ghost rw" data-rw="${i}">다시 쓰기</button>`:''}</li>`}).join('');
 };
 
 /* ---------- 이벤트 ---------- */
@@ -651,26 +601,24 @@ $('#rTo').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#cntIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#shuf').addEventListener('change',e=>{settings.shuffle=e.target.checked;store.set('settings',settings)});
 $('#start').addEventListener('click',()=>{if(rangeVal().err)return;makeQuiz(rangeWords())});
-$('#undo').addEventListener('click',()=>{const q=quiz[cur];if(q&&q.strokes.length){q.strokes.pop();redraw();renderDots()}});
-const setMode=m=>{mode=m;$('#mPen').classList.toggle('on',m==='pen');$('#mEr').classList.toggle('on',m==='erase');
-  $('#mPen').setAttribute('aria-pressed',m==='pen');$('#mEr').setAttribute('aria-pressed',m==='erase');pad.classList.toggle('erasing',m==='erase');if(m==='pen')ring.style.display='none'};
-$('#mPen').addEventListener('click',()=>setMode('pen'));
-$('#mEr').addEventListener('click',()=>setMode('erase'));
 document.querySelectorAll('[data-touchtg]').forEach(b=>b.addEventListener('click',()=>{allowTouch=!allowTouch;touchUI()}));
-const clrReset=()=>{const b=$('#clr');b.classList.remove('ask');b.textContent='전체 지우기';delete b.dataset.c};
-$('#clr').addEventListener('click',e=>{const b=e.currentTarget;const q=quiz[cur];if(!q||!q.strokes.length)return;
-  if(b.dataset.c){q.strokes=[];redraw();renderDots();clrReset();setMode('pen')}
-  else{b.dataset.c=1;b.classList.add('ask');b.textContent='정말 다 지울까요? 한 번 더 누르기';clearTimeout(clrReset.t);clrReset.t=setTimeout(clrReset,3000)}});
+$('#clr').addEventListener('click',()=>{const q=quiz[cur];if(!q)return;q.answer='';makeAns(q);renderDots();$('#ans').focus()});
 $('#prev').addEventListener('click',()=>{if(cur>0){cur--;showQ()}});
 $('#next').addEventListener('click',()=>{if(cur<quiz.length-1){cur++;showQ()}else grade()});
 $('#toGrade').addEventListener('click',grade);
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){cur=+b.dataset.q;showQ()}});
-$('#res').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const q=quiz[+b.dataset.mk];q.res=q.res||{};q.res.ok=q.res.ok!==true;
+$('#res').addEventListener('input',e=>{const el=e.target.closest('[data-ans]');if(el)quiz[+el.dataset.ans].draft=el.value});
+$('#res').addEventListener('keydown',e=>{const el=e.target.closest('[data-ans]');if(el&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();regrade(quiz[+el.dataset.ans])}});
+$('#res').addEventListener('click',e=>{const t=e.target.closest('button');
+  if(t&&t.dataset.rw){const q=quiz[+t.dataset.rw];q.draft='';q.edit=true;renderRes();$(`[data-ans="${t.dataset.rw}"]`).focus();return}
+  if(t&&t.dataset.rx){quiz[+t.dataset.rx].edit=false;renderRes();return}
+  if(t&&t.dataset.rg){const k=+t.dataset.rg;if((quiz[k].draft||'').trim())regrade(quiz[k]);else $(`[data-ans="${k}"]`).focus();return}
+  const b=e.target.closest('[data-mk]');if(!b)return;const q=quiz[+b.dataset.mk];q.res=q.res||{};q.res.ok=q.res.ok!==true;
   if(q.counted!=null)bump(q.en,q.counted,-1);bump(q.en,q.res.ok);q.counted=q.res.ok;
   if(quizHist)quizHist.ok=quiz.filter(x=>x.res&&x.res.ok===true).length;saveWords();renderRes()});
 $('#retryWrong').addEventListener('click',()=>{const w=quiz.filter(q=>q.res&&q.res.ok!==true);if(!w.length)return;
-  quiz=shuffle(w.map(q=>({en:q.en,ko:q.ko,show:q.show,strokes:[],res:null})));cur=0;enableSteps();go(3)});
-$('#retryAll').addEventListener('click',()=>{quiz=quiz.map(q=>({en:q.en,ko:q.ko,show:q.show,strokes:[],res:null}));if(settings.shuffle)shuffle(quiz);cur=0;enableSteps();go(3)});
+  quiz=shuffle(w.map(q=>({en:q.en,ko:q.ko,show:q.show,answer:'',res:null})));cur=0;quizHist=null;enableSteps();go(3)});
+$('#retryAll').addEventListener('click',()=>{quiz=quiz.map(q=>({en:q.en,ko:q.ko,show:q.show,answer:'',res:null}));if(settings.shuffle)shuffle(quiz);cur=0;quizHist=null;enableSteps();go(3)});
 $('#backWords').addEventListener('click',()=>go(2));
 $('#setSel').addEventListener('change',e=>{curId=e.target.value;words=curSet().words;store.set('cur',curId);renderWords()});
 $('#delSet').addEventListener('click',e=>{const b=e.currentTarget;if(sets.length<2)return;
@@ -705,7 +653,7 @@ const showApp=a=>{appNow=a;document.querySelectorAll('.apptabs button').forEach(
   if(a==='blank'&&!document.querySelector('#blankApp .bv.on'))bgo('bl');
   if(a==='blank'&&$('#bl').classList.contains('on'))renderNotes();
   if(a==='blank'&&$('#bt').classList.contains('on'))requestAnimationFrame(bSize);
-  if(a==='wrong')renderWrong();if(a==='word'&&step===2)renderWords();if(a==='word'&&step===3)requestAnimationFrame(sizePad);
+  if(a==='wrong')renderWrong();if(a==='word'&&step===2)renderWords();
   window.scrollTo({top:0,behavior:'smooth'})};
 document.querySelector('.apptabs').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)showApp(b.dataset.app)});
 
@@ -964,7 +912,7 @@ if(isSampleInit)$('#upmsg').textContent='지금은 예시 단어 8개가 들어 
 if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}
 const useP=window.claude&&claude.use?claude.use('sample'):Promise.resolve(null);
 (window.claude&&claude.use?claude.use('tts'):Promise.resolve(null)).then(t=>{if(t)tts=t}).catch(()=>{});
-useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·자동 채점)을 쓸 수 없어요. 직접 입력과 직접 채점은 돼요.</span>'}).catch(()=>{});
+useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·한글 뜻 의미 비교·백지테스트 채점)을 쓸 수 없어요. 단어 직접 입력과 영어 단어 채점은 돼요.</span>'}).catch(()=>{});
 }
 </script>
 </body>
