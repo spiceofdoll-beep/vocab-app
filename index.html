@@ -910,7 +910,26 @@ $('#wrongBody').addEventListener('click',e=>{const b=e.target.closest('button');
 renderWords();
 if(isSampleInit)$('#upmsg').textContent='지금은 예시 단어 8개가 들어 있어요. ② 단어 확인에서 바로 체험해 볼 수 있어요.';
 if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}
-const useP=window.claude&&claude.use?claude.use('sample'):Promise.resolve(null);
+/* ---------- claude.ai 밖에서: 내 AI 서버(Cloudflare Worker) 부르기 ---------- */
+const AI_URL='https://vocab-ai.spiceofdoll.workers.dev/api/sample';
+function remoteSample(){
+  const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('사진을 읽을 수 없어요'));r.readAsDataURL(b)});
+  const getCode=()=>{let c=localStorage.getItem('appCode');if(!c){c=(window.prompt('AI 기능 접속 코드를 넣어 주세요')||'').trim();if(c)localStorage.setItem('appCode',c)}return c};
+  const call=async(p,opts={})=>{
+    const code=getCode();if(!code)throw new Error('접속 코드가 있어야 AI 기능을 쓸 수 있어요');
+    const images=[];for(const b of opts.images||[])images.push({media_type:b.type||'image/jpeg',data:await toB64(b)});
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','X-App-Code':code},body:JSON.stringify({prompt:p,images,tier:opts.modelTier||'default'})});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401){localStorage.removeItem('appCode');throw new Error('접속 코드가 맞지 않아요. 다시 눌러서 새로 넣어 주세요.')}
+    if(r.status===429){const e=new Error('rate_limited');e.code='rate_limited';throw e}
+    if(!r.ok)throw new Error(d.error||('서버 오류 '+r.status));
+    return String(d.text||'')};
+  const s=async(p,o)=>({text:await call(p,o)});
+  s.json=async(p,o)=>{const t=(await call(p,o)).replace(/```[a-z]*\n?|```/g,'').trim();
+    const i=t.search(/[\[{]/);const j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+    try{return JSON.parse(i>=0&&j>i?t.slice(i,j+1):t)}catch(_){throw new Error('AI 답을 읽지 못했어요. 다시 해 주세요.')}};
+  return s}
+const useP=window.claude&&claude.use?claude.use('sample'):Promise.resolve(remoteSample());
 (window.claude&&claude.use?claude.use('tts'):Promise.resolve(null)).then(t=>{if(t)tts=t}).catch(()=>{});
 useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·한글 뜻 의미 비교·백지테스트 채점)을 쓸 수 없어요. 단어 직접 입력과 영어 단어 채점은 돼요.</span>'}).catch(()=>{});
 }
