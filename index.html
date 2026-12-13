@@ -712,7 +712,7 @@ const EXTRACT=`이 사진은 한국 중학생의 영어 단어 시험 범위야.
 - 영어 단어가 아닌 제목·설명 글은 넣지 마.
 JSON만 답해: {"words":[{"en":"borrow","ko":"빌리다","guess":false}]}`;
 
-const errMsg=e=>e&&e.code==='rate_limited'?'잠깐 요청이 많았어요. 1분쯤 뒤에 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용 허락이 필요해요. 다시 눌러서 허용해 주세요.':'문제가 생겼어요: '+((e&&e.message)||'알 수 없는 오류');
+const errMsg=e=>e&&e.code==='daily_limit'?(e.scope==='total'?'오늘은 찰칵단어 전체 AI 사용량이 다 찼어요. 내일 다시 쓸 수 있어요.':`오늘 AI를 다 썼어요(하루 ${e.limit||''}번). 내일 다시 쓸 수 있어요.`):e&&e.code==='rate_limited'?'잠깐 요청이 많았어요. 1분쯤 뒤에 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용 허락이 필요해요. 다시 눌러서 허용해 주세요.':'문제가 생겼어요: '+((e&&e.message)||'알 수 없는 오류');
 
 const onFiles=async files=>{
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
@@ -853,7 +853,7 @@ const gradeList=async list=>{
       const r=await sample.json(READ(batch),{images,modelTier:'complex'});
       const arr=(r&&r.answers)||(Array.isArray(r)?r:[]);
       batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];o.read=m?String(m.text??'').trim():null})}
-    }catch(e){const noCode=/접속 코드가 있어야/.test(e&&e.message||'');todo.forEach(o=>{if(o.read===undefined)o.q.res={read:null,ok:null,note:noCode?'직접 채점: 내 글씨와 정답을 비교해서 동그라미/빗금을 눌러 주세요':'AI로 글씨를 못 읽었어요('+errMsg(e)+'). 내 글씨를 보고 직접 눌러 주세요'}})}
+    }catch(e){const noCode=/접속 코드가 있어야/.test(e&&e.message||'');todo.forEach(o=>{if(o.read===undefined)o.q.res={read:null,ok:null,note:noCode?'직접 채점: 내 글씨와 정답을 비교해서 동그라미/빗금을 눌러 주세요':e&&e.code==='daily_limit'?errMsg(e)+' 오늘은 내 글씨를 보고 직접 눌러 주세요.':'AI로 글씨를 못 읽었어요('+errMsg(e)+'). 내 글씨를 보고 직접 눌러 주세요'}})}
     for(const o of todo){const q=o.q,read=o.read;if(q.res)continue;
       if(!read||/^[?\s]+$/.test(read)){q.res={read:null,ok:null,note:'글씨를 알아보기 어려워요. 내 글씨를 보고 직접 눌러 주세요'};continue}
       if(q.show!=='en'){const r=nEn(read),keys=enKeys(q.en);const hit=keys.includes(r);
@@ -1263,7 +1263,7 @@ const bkFile=()=>{const data={};bkKeys().forEach(k=>data[k]=localStorage.getItem
 function bkDot(){const lb=store.get('lastBackup',null);const real=sets.some(x=>x.name!=='예시 단어장'&&x.words.length);
   $('#dataBtn').classList.toggle('dot',real&&days.length>=3&&(!lb||dayDiff(lb,isoDay())>=14))}
 function renderData(){const nw=sets.reduce((a,x)=>a+x.words.length,0);const lb=store.get('lastBackup',null);
-  $('#dataSum').innerHTML=`단어장 <b>${sets.length}개</b> · 단어 <b>${nw}개</b> · 공부한 날 <b>${days.length}일</b><br>마지막 백업: ${lb?md(lb)+(dayDiff(lb,isoDay())?` (${dayDiff(lb,isoDay())}일 전)`:' (오늘)'):'아직 없어요'}`;
+  $('#dataSum').innerHTML=`단어장 <b>${sets.length}개</b> · 단어 <b>${nw}개</b> · 공부한 날 <b>${days.length}일</b><br>마지막 백업: ${lb?md(lb)+(dayDiff(lb,isoDay())?` (${dayDiff(lb,isoDay())}일 전)`:' (오늘)'):'아직 없어요'}${aiLeftText()?'<br>'+aiLeftText():''}`;
   $('#bkShare').hidden=!canShareFile(bkFile())}
 const bkDone=()=>{store.set('lastBackup',isoDay());renderData();bkDot();$('#bkMsg').textContent='백업 파일을 만들었어요. 파일 앱이나 카톡 나에게 보내기에 보관해 두세요.'};
 $('#dataBtn').addEventListener('click',()=>{$('#bkMsg').textContent='';renderData();$('#dataDlg').showModal()});
@@ -1398,6 +1398,12 @@ if(isSampleInit)$('#upmsg').textContent='지금은 예시 단어 8개가 들어 
 if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}
 /* ---------- claude.ai 밖에서: 내 AI 서버(Cloudflare Worker) 부르기 ---------- */
 const AI_URL='https://vocab-ai.spiceofdoll.workers.dev/api/sample';
+/* 기기마다 따로 하루 AI 사용량을 세요. 기기 ID는 백업에 넣지 않아요 */
+const aiDevice=()=>{let id=localStorage.getItem('aiDevice');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem('aiDevice',id)}return id};
+const kday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const saveLeft=(left,limit)=>{try{localStorage.setItem('aiLeft',JSON.stringify({day:kday(),left,limit}))}catch(_){}};
+const aiLeftText=()=>{try{const o=JSON.parse(localStorage.getItem('aiLeft')||'null');if(!o||!o.limit)return'';
+  const left=o.day===kday()?o.left:o.limit;return left>0?`오늘 AI 남은 횟수: ${left}번 (하루 ${o.limit}번, 밤 12시에 다시 채워져요)`:`오늘 AI를 다 썼어요. 밤 12시가 지나면 다시 ${o.limit}번 쓸 수 있어요.`}catch(_){return''}};
 function remoteSample(){
   const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('사진을 읽을 수 없어요'));r.readAsDataURL(b)});
   const getCode=()=>{let c=localStorage.getItem('appCode');if(!c&&!sessionStorage.getItem('noCode')){c=(window.prompt('AI 기능 접속 코드를 넣어 주세요 (없으면 취소: 직접 채점해요)')||'').trim();if(c)localStorage.setItem('appCode',c);else sessionStorage.setItem('noCode','1')}return c};
@@ -1405,10 +1411,12 @@ function remoteSample(){
     if(navigator.onLine===false)throw new Error('인터넷이 연결되어 있지 않아요. 사진 읽기와 AI 채점은 인터넷이 필요해요.');
     const code=getCode();if(!code)throw new Error('접속 코드가 있어야 AI 기능을 쓸 수 있어요');
     const images=[];for(const b of opts.images||[])images.push({media_type:b.type||'image/jpeg',data:await toB64(b)});
-    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','X-App-Code':code},body:JSON.stringify({prompt:p,images,tier:opts.modelTier||'default'})});
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','X-App-Code':code,'X-Device':aiDevice()},body:JSON.stringify({prompt:p,images,tier:opts.modelTier||'default'})});
     const d=await r.json().catch(()=>({}));
     if(r.status===401){localStorage.removeItem('appCode');throw new Error('접속 코드가 맞지 않아요. 다시 눌러서 새로 넣어 주세요.')}
+    if(r.status===429&&d.error==='daily_limit'){saveLeft(0,d.limit);const e=new Error('daily_limit');e.code='daily_limit';e.scope=d.scope;e.limit=d.limit;throw e}
     if(r.status===429){const e=new Error('rate_limited');e.code='rate_limited';throw e}
+    if(d.left!=null)saveLeft(d.left,d.limit);
     if(!r.ok)throw new Error(d.error||('서버 오류 '+r.status));
     return String(d.text||'')};
   const s=async(p,o)=>({text:await call(p,o)});
