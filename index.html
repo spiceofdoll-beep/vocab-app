@@ -1310,13 +1310,23 @@ if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||
 {const box=$('#a2hs'),txt=$('#a2hsTxt'),goB=$('#a2hsGo');
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ua=navigator.userAgent;const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+  const HELP='이 브라우저에서는 설치 창이 안 떠요. <b>크롬</b>으로 열어 주소창 오른쪽의 설치 아이콘을 누르거나, <b>사파리</b>에서 파일 메뉴 → <b>Dock에 추가</b>를 눌러 주세요. 아이패드는 사파리 공유 버튼 → 홈 화면에 추가예요.';
   const hide=()=>{box.hidden=true;store.set('a2hsOff',1)};
   $('#a2hsX').addEventListener('click',hide);
+  window.addEventListener('appinstalled',hide);
   if(!standalone&&!store.get('a2hsOff',0)&&!window.claude){
     if(ios&&/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua)){txt.innerHTML='📲 사파리 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요. 한 번 열면 인터넷 없이도 시험 볼 수 있어요.';box.hidden=false}
-    let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;txt.textContent='📲 이 기기에 앱으로 설치하면 홈 화면에서 바로 열고, 인터넷 없이도 시험 볼 수 있어요.';goB.hidden=false;box.hidden=false});
-    goB.addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(_){}dp=null;hide()});
-    window.addEventListener('appinstalled',hide)}}
+    else if(macSafari){txt.innerHTML='💻 사파리 메뉴 <b>파일 → Dock에 추가</b>를 누르면 맥에 앱으로 설치돼요.';box.hidden=false}
+    let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;txt.textContent='📲 이 기기에 앱으로 설치하면 바로 열고, 인터넷 없이도 시험 볼 수 있어요.';goB.hidden=false;box.hidden=false});
+    goB.addEventListener('click',async()=>{if(!dp){txt.innerHTML=HELP;goB.hidden=true;return}
+      const ev=dp;dp=null;let done=false;
+      /* 몇 초 안에 설치 창 응답이 없으면(설치를 못 하는 브라우저) 다른 방법을 알려 줘요 */
+      const t=setTimeout(()=>{if(!done){txt.innerHTML=HELP;goB.hidden=true}},4000);
+      try{ev.prompt();const c=await ev.userChoice;done=true;clearTimeout(t);
+        if(c&&c.outcome==='accepted')txt.textContent='설치하고 있어요. 잠시 뒤 앱으로 열려요.';
+        else{txt.textContent='설치를 취소했어요. 나중에 주소창 오른쪽 설치 아이콘으로도 설치할 수 있어요.';goB.hidden=true}}
+      catch(_){done=true;clearTimeout(t);txt.innerHTML=HELP;goB.hidden=true}})}}
 useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·한글 뜻 의미 비교·백지테스트 채점)을 쓸 수 없어요. 단어 직접 입력과 영어 단어 채점은 돼요.</span>'}).catch(()=>{});
 }
 </script>
