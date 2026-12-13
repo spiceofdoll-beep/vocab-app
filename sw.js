@@ -2,7 +2,7 @@
    - 앱 화면(index.html): 인터넷이 되면 새 버전, 안 되면 저장해 둔 버전
    - 아이콘·글꼴 같은 파일: 저장해 둔 것을 바로 쓰고 뒤에서 새로 받아 둠
    - AI 서버(사진 읽기·채점)는 저장하지 않아요. 인터넷이 있어야 해요. */
-const CACHE = 'vq-v5';
+const CACHE = 'vq-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>찰칵단어 · 단어장 찍으면 바로 시험</title>
 <meta name="description" content="단어장 사진 한 장으로 바로 단어시험. 손글씨로 쓰고 채점하고, 틀린 단어는 내일 다시.">
+<link rel="canonical" href="https://chalkak-kr.pages.dev/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
@@ -340,6 +341,7 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
   <a class="brand" href="./" aria-label="찰칵단어 처음 화면"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3466f6"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><path d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/><g stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"><path d="M49.5 5.5l-1.8 5.2"/><path d="M57.5 10.5l-4.8 3"/><path d="M59 19.5h-5.4"/></g></svg><span>찰칵단어</span></a>
   <div class="topr"><div class="streak" id="streak" aria-live="polite"></div><button class="pillbtn" id="instTop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>설치</button><button class="iconbtn" id="dataBtn" aria-label="백업과 내 데이터" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
 </header>
+<div class="a2hs" id="moved" hidden style="border-color:var(--brand)"><span>📦 주소가 바뀌었어요. 이제 <b>chalkak-kr.pages.dev</b>에서 써 주세요.<span id="movedData"> 여기서 만든 단어장은 오른쪽 위 백업 버튼으로 저장한 뒤 새 주소에서 불러오면 그대로 이어져요.</span></span><a class="btn main" href="https://chalkak-kr.pages.dev/" style="min-height:38px;padding:0 14px;font-size:14px;text-decoration:none">새 주소로 가기</a></div>
 <div class="a2hs" id="a2hs" hidden><span id="a2hsTxt"></span><button class="main" id="a2hsGo" hidden>설치</button><button class="ghost" id="a2hsX" aria-label="안내 닫기">닫기</button></div>
 <div class="hero">
   <h1>단어장을 찍으면,<br><span class="rot"><span>바로 시험지가 돼요</span><span>손글씨로 채점해요</span><span>틀린 건 내일 다시</span></span></h1>
@@ -1311,6 +1313,8 @@ $('#prGo').addEventListener('click',()=>{buildPrint();$('#printDlg').close();set
 window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 
 renderWords();renderReview();renderStreak();bkDot();
+/* 예전 주소(github.io)로 열면 새 주소 안내 */
+if(/github\.io$/.test(location.hostname)){$('#moved').hidden=false;$('#movedData').hidden=!sets.some(x=>x.name!=='예시 단어장'&&x.words.length)}
 /* 자정이 지나거나 앱으로 돌아오면 날짜 다시 계산 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderStreak();renderReview()}});
 if(isSampleInit)$('#upmsg').textContent='지금은 예시 단어 8개가 들어 있어요. ② 단어장에서 바로 체험해 볼 수 있어요.';
