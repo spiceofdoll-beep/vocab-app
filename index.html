@@ -261,13 +261,71 @@ h3.sec{font-size:17px;margin:24px 0 4px;font-weight:700}
 .a2hs[hidden]{display:none}
 .a2hs span{flex:1}
 .a2hs button{min-height:38px;padding:0 14px;font-size:14px}
+
+/* 백업 버튼 · 시트 대화상자 */
+.topr{display:flex;gap:8px;align-items:center}
+.iconbtn{position:relative;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--paper);border:1px solid var(--rule);color:var(--ink);flex:none}
+.iconbtn svg{width:19px;height:19px}
+.iconbtn.dot::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
+dialog.sheet{border:0;border-radius:26px;padding:22px;width:min(92vw,480px);max-height:88vh;overflow:auto;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.sh-h h2{margin:0}
+.stack{display:grid;gap:8px;margin-top:10px}
+.btn.ghost{background:var(--soft);border-color:transparent;font-weight:500}
+.vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.lab2{font-size:14px;color:var(--mute);margin:14px 0 8px;font-weight:500}
+.shimg{display:block;width:100%;border-radius:16px;border:1px solid var(--rule);margin:8px 0 4px}
+/* 단어장 화면 추가 도구 · 시험 계획 */
+.tools2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tools2 button{min-height:48px;font-size:15px}
+.planedit{margin-top:12px;padding:16px 18px;background:var(--soft);border-radius:18px}
+.planedit[hidden]{display:none}
+.planedit .field{background:var(--paper)}
+.planbox{margin:0 0 14px;display:grid;gap:10px}
+.planbox[hidden]{display:none}
+.pl{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:18px 20px}
+.pl-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.pl-h b{color:var(--ink);font-size:17px}
+.dd{font:800 15px var(--f);color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:var(--pill);padding:4px 12px;letter-spacing:0}
+.dd.now{background:var(--red)}
+.prog{height:8px;background:var(--soft);border-radius:var(--pill);overflow:hidden;margin:12px 0 6px}
+.prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.pl .meta{font-size:14px;color:var(--mute);margin:0 0 12px}
+.pl .row button{min-height:44px;font-size:15px}
+/* 인쇄용 시험지 */
+#printArea{display:none}
+#printArea .ps{font-family:var(--f);color:#111;break-after:page;page-break-after:always}
+#printArea .ps:last-child{break-after:auto;page-break-after:auto}
+#printArea h1{font-size:18pt;margin:0;font-weight:800;letter-spacing:-.02em}
+#printArea .v{display:inline-block;border:1.5px solid #111;border-radius:4px;padding:0 2mm;font-size:12pt;vertical-align:middle;margin-left:2mm}
+#printArea .pm{display:flex;flex-wrap:wrap;gap:3mm 8mm;font-size:11pt;border-top:2px solid #111;border-bottom:1px solid #bbb;padding:3mm 0;margin:3mm 0 2mm}
+#printArea .pm i{display:inline-block;width:30mm;border-bottom:1px solid #111;margin-left:2mm}
+#printArea .pm i.s{width:14mm}
+#printArea .pi{font-size:10.5pt;color:#444;margin:0 0 3mm}
+#printArea ol{columns:2;column-gap:12mm;list-style:none;padding:0;margin:0}
+#printArea li{display:flex;align-items:flex-end;gap:3mm;break-inside:avoid;padding:3mm 0}
+#printArea .no{width:7mm;flex:none;text-align:right;color:#666;font-size:10pt}
+#printArea .q{font-weight:700;font-size:12.5pt;max-width:50%;word-break:keep-all}
+#printArea .ln{flex:1;border-bottom:1px solid #888;height:1.3em}
+#printArea .k li{padding:1.5mm 0;align-items:baseline;font-size:10.5pt;border-bottom:1px dotted #ccc}
+#printArea .k .q{font-weight:400;color:#555;font-size:10.5pt}
+#printArea .k b{margin-left:auto;text-align:right}
+#printArea .pf{margin-top:6mm;font-size:8.5pt;color:#888;text-align:right}
+@media print{
+  @page{size:A4;margin:14mm}
+  :root{color-scheme:light}
+  html,body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+}
 </style>
 </head>
 <body data-app="word" data-step="1">
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./" aria-label="찰칵단어 처음 화면"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3466f6"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><path d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/><g stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"><path d="M49.5 5.5l-1.8 5.2"/><path d="M57.5 10.5l-4.8 3"/><path d="M59 19.5h-5.4"/></g></svg><span>찰칵단어</span></a>
-  <div class="streak" id="streak" aria-live="polite"></div>
+  <div class="topr"><div class="streak" id="streak" aria-live="polite"></div><button class="iconbtn" id="dataBtn" aria-label="백업과 내 데이터" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
 </header>
 <div class="a2hs" id="a2hs" hidden><span id="a2hsTxt"></span><button class="main" id="a2hsGo" hidden>설치</button><button class="ghost" id="a2hsX" aria-label="안내 닫기">닫기</button></div>
 <div class="hero">
@@ -280,6 +338,7 @@ h3.sec{font-size:17px;margin:24px 0 4px;font-weight:700}
   <button data-app="wrong">오답노트</button>
 </nav>
 <div class="app on" id="wordApp">
+<div class="planbox" id="planBox" hidden></div>
 <div class="revbox" id="revBox" hidden></div>
 <nav class="steps" aria-label="단계">
   <button data-go="1" class="on"><span class="n">1</span>사진 올리기</button>
@@ -328,6 +387,14 @@ h3.sec{font-size:17px;margin:24px 0 4px;font-weight:700}
     <label class="chk" style="margin:0"><input type="checkbox" id="shuf"> 순서 섞기</label>
   </div>
   <div class="modes"><button id="cards">암기 카드로 외우기</button><button class="red" id="start">시험 시작하기</button></div>
+  <div class="tools2"><button class="ghost" id="planBtn">📅 시험 날짜 정하기</button><button class="ghost" id="printBtn">🖨 시험지 인쇄</button></div>
+  <div class="planedit" id="planEdit" hidden>
+    <div class="lab2" style="margin-top:0"><label for="planDate">시험 날짜</label></div>
+    <input class="field" type="date" id="planDate">
+    <p class="note" id="planHint"></p>
+    <div class="row" style="margin-top:12px"><button class="red" id="planSave">계획 만들기</button><button class="ghost" id="planDel" hidden>계획 지우기</button></div>
+  </div>
+  <p class="toast" id="planMsg" aria-live="polite"></p>
 </div></section>
 
 <section id="s3"><div class="card">
@@ -342,7 +409,7 @@ h3.sec{font-size:17px;margin:24px 0 4px;font-weight:700}
 
 <section id="s4"><div class="card">
   <div class="score"><div class="big" id="big"></div><div><p id="scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">글자가 잘못 인식됐으면 "다시 쓰기"를 눌러요. 동그라미나 빗금을 누르면 정답/오답을 바꿀 수 있어요.</p></div></div>
-  <div class="row"><button class="red" id="retryWrong">틀린 것만 다시 풀기</button><button id="retryAll">처음부터 다시</button><button class="ghost" id="backWords">단어 목록으로</button></div>
+  <div class="row"><button class="red" id="retryWrong">틀린 것만 다시 풀기</button><button id="retryAll">처음부터 다시</button><button class="ghost" id="backWords">단어 목록으로</button><button id="shareRes">📤 결과 공유</button></div>
   <p class="revnote" id="revNote"></p>
   <ul class="res" id="res"></ul>
 </div></section>
@@ -433,6 +500,36 @@ h3.sec{font-size:17px;margin:24px 0 4px;font-weight:700}
 </div></div>
 </div>
 
+<dialog class="sheet" id="dataDlg" aria-labelledby="dataT">
+  <div class="sh-h"><h2 id="dataT">백업과 내 데이터</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
+  <p class="sub" id="dataSum" style="margin:0"></p>
+  <div class="stack">
+    <button class="red" id="bkSave">백업 파일 저장</button>
+    <button id="bkShare" hidden>카톡·파일 앱으로 보내기</button>
+    <label class="btn ghost">백업 파일 불러오기<input type="file" id="bkFile" class="vh" accept=".json,application/json"></label>
+  </div>
+  <p class="toast" id="bkMsg" aria-live="polite"></p>
+  <p class="note">단어장과 공부 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 사파리 기록을 지우면 사라지니 가끔 백업해 두세요. 백업 파일을 다른 기기에서 불러오면 그대로 이어서 쓸 수 있어요. AI 접속 코드는 백업에 넣지 않아요.</p>
+</dialog>
+<dialog class="sheet" id="shareDlg" aria-labelledby="shT">
+  <div class="sh-h"><h2 id="shT">결과 공유</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
+  <img id="shareImg" class="shimg" alt="오늘 시험 결과 이미지">
+  <div class="stack"><button class="red" id="shGo" hidden>카톡으로 보내기 · 공유</button><button id="shSave">이미지 저장</button></div>
+  <p class="note">공유 버튼이 없으면 이미지를 저장한 뒤 카톡에서 사진으로 보내 주세요.</p>
+</dialog>
+<dialog class="sheet" id="printDlg" aria-labelledby="prT">
+  <div class="sh-h"><h2 id="prT">시험지 인쇄</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
+  <p class="sub" id="prSum" style="margin:0"></p>
+  <div class="lab2">문제 방향</div>
+  <div class="seg" id="prDir"><button data-v="en2ko">뜻 쓰기</button><button data-v="ko2en">영어 쓰기</button><button data-v="mix">섞어서</button></div>
+  <div class="lab2"><label for="prCnt">문제 수</label> <span style="font-size:13px">(비워두면 전부)</span></div>
+  <input class="field" id="prCnt" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="prShuf" checked> 순서 섞기</label>
+  <label class="chk"><input type="checkbox" id="prAB"> A형·B형 두 가지로 (문제 순서만 달라요)</label>
+  <label class="chk"><input type="checkbox" id="prKey" checked> 답지 넣기</label>
+  <button class="red" id="prGo" style="width:100%;margin-top:14px">인쇄 · PDF로 저장</button>
+  <p class="note">프린터가 없으면 인쇄 화면에서 PDF로 저장할 수 있어요.</p>
+</dialog>
 <div class="snd" id="snd" role="status" aria-live="polite"></div>
 <div class="busy" id="busy"><div>
   <svg viewBox="0 0 64 64" aria-hidden="true"><path class="stroke" d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/></svg>
@@ -462,15 +559,19 @@ const markDay=()=>{const t=isoDay();if(!days.includes(t)){days.push(t);if(days.l
 const streakNow=()=>{const S=new Set(days);let o=S.has(isoDay())?0:-1;if(!S.has(isoDay(o)))return{n:0,today:false};let n=0;while(S.has(isoDay(o-n)))n++;return{n,today:o===0}};
 const renderStreak=()=>{const el=document.querySelector('#streak');if(!el)return;const s=streakNow();
   el.innerHTML=!s.n?'':s.today?`🔥 <b>${s.n}일</b> 연속 공부`:`🔥 <b>${s.n}일</b> 연속 · 오늘도 이어 가요`};
-/* review = { 단어장id: { 소문자영어: {due:'YYYY-MM-DD', added:'YYYY-MM-DD'} } } */
+/* review = { 단어장id: { 소문자영어: {due, lv, t(바뀐 날), ok, p(바뀌기 전 상태), grad(다 외움)} } }
+   틀리면 내일 → 맞히면 3일 뒤 → 또 맞히면 7일 뒤 → 또 맞히면 졸업 */
+const GAPS=[1,3,7];
 let review=store.get('review',{});
-const revTouch=(en,ok,d)=>{const k=en.toLowerCase();const r=review[curId]||(review[curId]={});const t=isoDay();
-  if(d>0&&!ok)r[k]={due:isoDay(1),added:t};
-  else if(d>0&&ok){if(r[k]&&r[k].due<=t)delete r[k]}
-  else if(d<0&&!ok){if(r[k]&&r[k].added===t)delete r[k]}
+{const t=isoDay();let ch=false;Object.keys(review).forEach(id=>{const r=review[id];Object.keys(r).forEach(k=>{if(r[k].grad&&r[k].t<t){delete r[k];ch=true}});if(!Object.keys(r).length){delete review[id];ch=true}});if(ch)store.set('review',review)}
+const revTouch=(en,ok,d)=>{const k=en.toLowerCase();const r=review[curId]||(review[curId]={});const t=isoDay();const e=r[k];
+  const bare=x=>x?(x.grad?{grad:1,due:x.due,lv:x.lv||0,t:'0'}:{due:x.due,lv:x.lv||0}):null;
+  if(d<0){if(e&&e.t===t&&e.ok===ok){if(e.p)r[k]=e.p;else delete r[k]}}
+  else if(!ok)r[k]={due:isoDay(GAPS[0]),lv:0,t,ok:false,p:bare(e)};
+  else if(e&&!e.grad&&e.due<=t){const lv=(e.lv||0)+1;r[k]=lv>=GAPS.length?{grad:1,due:'9999-12-31',lv,t,ok:true,p:bare(e)}:{due:isoDay(GAPS[lv]),lv,t,ok:true,p:bare(e)}}
   if(!Object.keys(r).length)delete review[curId];store.set('review',review)};
 const dueList=()=>{const t=isoDay();const out=[];
-  sets.forEach(st=>{const r=review[st.id];if(!r)return;const ws=st.words.filter(w=>{const e=r[w.en.toLowerCase()];return e&&e.due<=t&&w.en.trim()&&w.ko.trim()});if(ws.length)out.push({st,ws})});
+  sets.forEach(st=>{const r=review[st.id];if(!r)return;const ws=st.words.filter(w=>{const e=r[w.en.toLowerCase()];return e&&!e.grad&&e.due<=t&&w.en.trim()&&w.ko.trim()});if(ws.length)out.push({st,ws})});
   return out};
 
 const busy=(t)=>{$('#busyTxt').textContent=t||'';$('#busy').classList.toggle('on',!!t)};
@@ -491,7 +592,7 @@ const speak=t=>{
       setTimeout(()=>{if(!started&&!S.speaking)sndMsg('소리가 안 나면 아이패드 무음 모드를 끄고 볼륨을 올려 주세요')},1500)};
     if(S.speaking||S.pending){S.cancel();setTimeout(run,150)}else run()}catch(_){sndMsg('발음 듣기에 문제가 생겼어요')}};
 const stat=en=>curSet().stats[en.toLowerCase()]||{w:0,c:0};
-const bump=(en,ok,d=1)=>{const st=curSet().stats;const k=en.toLowerCase();const o=st[k]||{w:0,c:0};if(ok)o.c=Math.max(0,o.c+d);else o.w=Math.max(0,o.w+d);st[k]=o;revTouch(en,ok,d)};
+const bump=(en,ok,d=1)=>{const st=curSet().stats;const k=en.toLowerCase();const o=st[k]||{w:0,c:0};if(ok)o.c=Math.max(0,o.c+d);else o.w=Math.max(0,o.w+d);st[k]=o;revTouch(en,ok,d);planMark(en,ok,d)};
 const go=n=>{step=n;document.body.dataset.step=n;if(canSpeak)try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(_){};document.querySelectorAll('#wordApp > section').forEach((s,i)=>s.classList.toggle('on',i+1===n));
   document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===n));
   if(n===2)renderWords();if(n===3)showQ();renderReview();window.scrollTo({top:0,behavior:'smooth'})};
@@ -538,6 +639,7 @@ const renderWords=()=>{
   document.querySelectorAll('#dirSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.dir));
   checkCnt();
   $('#shuf').checked=settings.shuffle;
+  renderPlanEdit();
 };
 
 const parseLines=t=>t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -684,7 +786,10 @@ const renderRes=()=>{
   $('#scoreTxt').textContent=un?`아직 채점 안 된 문제가 ${un}개 있어요`:pct===100?'만점! 완벽해요':pct>=80?`${pct}점 · 거의 다 왔어요`:pct>=50?`${pct}점 · 틀린 것만 한 번 더!`:`${pct}점 · 천천히 다시 외워 봐요`;
   $('#retryWrong').disabled=!quiz.some(q=>q.res&&q.res.ok!==true);
   const wn=quiz.filter(q=>q.res&&q.res.ok===false).length;
-  $('#revNote').innerHTML=wn?`📅 틀린 단어 <b>${wn}개</b>는 내일 "오늘 복습"에 다시 나와요.`:'';
+  {const R=review[curId]||{},td=isoDay();const E=q=>R[q.en.toLowerCase()];
+   const later=quiz.filter(q=>q.res&&q.res.ok===true&&E(q)&&E(q).t===td&&E(q).ok&&!E(q).grad).length;
+   const grad=quiz.filter(q=>q.res&&q.res.ok===true&&E(q)&&E(q).t===td&&E(q).grad).length;
+   $('#revNote').innerHTML=[wn?`📅 틀린 단어 <b>${wn}개</b>는 내일 "오늘 복습"에 다시 나와요.`:'',later?`맞힌 복습 단어 ${later}개는 며칠 뒤 한 번 더 확인해요.`:'',grad?`🎉 ${grad}개는 완전히 외웠어요.`:''].filter(Boolean).join(' ')}
   $('#res').innerHTML=quiz.map((q,i)=>{const r=q.res||{};const ans=q.show==='en'?q.ko:q.en;
     if(q.edit)return `<li><div class="edit"><div class="w" style="margin-bottom:8px">${i+1}. ${q.show==='listen'?'🔊 듣기 · '+esc(q.ko):esc(q.show==='en'?q.en:q.ko)}</div>
       <input class="ans" data-ans="${i}" ${ANS_ATTR} enterkeyhint="done" aria-label="${i+1}번 답 다시 쓰는 칸" placeholder="여기에 다시 써 주세요" value="${esc(q.draft||'')}">
@@ -1019,17 +1124,160 @@ $('#wrongBody').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.ws){curId=b.dataset.ws;words=curSet().words;store.set('cur',curId);settings.wrongOnly=true;store.set('settings',settings);$('#cntIn').value='';$('#rFrom').value='';$('#rTo').value='';showApp('word');makeQuiz(words.filter(w=>w.en.trim()&&w.ko.trim()))}});
 
 /* ================= 오늘 복습 (어제 틀린 단어) ================= */
-function renderReview(){const box=$('#revBox');if(!box)return;
+function renderReview(){renderPlan();const box=$('#revBox');if(!box)return;
   const L=dueList();const n=L.reduce((a,x)=>a+x.ws.length,0);
   if(!n||step===3||step===5){box.hidden=true;return}
   box.hidden=false;
-  box.innerHTML=`<h3>📅 오늘 복습 <span class="tag">${n}개</span></h3><p class="meta">전에 틀린 단어예요. 오늘 맞히면 목록에서 빠지고, 또 틀리면 내일 다시 나와요.</p>`+
+  box.innerHTML=`<h3>📅 오늘 복습 <span class="tag">${n}개</span></h3><p class="meta">전에 틀린 단어예요. 맞히면 3일 뒤, 7일 뒤에 한 번씩 더 확인하고, 틀리면 내일 다시 나와요.</p>`+
     L.map(({st,ws})=>`<div class="rv"><div class="w"><b>${esc(st.name)}</b> · ${ws.slice(0,4).map(w=>esc(w.en)).join(', ')}${ws.length>4?` 외 ${ws.length-4}개`:''}</div><button class="red" data-rv="${esc(st.id)}">복습 시험 보기 (${ws.length})</button></div>`).join('')}
 $('#revBox').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b)return;
   const it=dueList().find(x=>x.st.id===b.dataset.rv);if(!it)return renderReview();
   curId=it.st.id;words=curSet().words;store.set('cur',curId);makeQuiz(it.ws,{review:true})});
 
-renderWords();renderReview();renderStreak();
+
+/* ================= 공통: 날짜 · 대화상자 · 내려받기 ================= */
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const md=iso=>{const[,m,d]=iso.split('-');return `${+m}월 ${+d}일`};
+document.querySelectorAll('dialog.sheet').forEach(dl=>{dl.addEventListener('click',e=>{if(e.target===dl||e.target.closest('[data-close]'))dl.close()})});
+const saveBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+const canShareFile=f=>!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[f]})}catch(_){return false}})());
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ================= 1. 백업 ================= */
+const bkKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith('vq_')&&k!=='vq_a2hsOff');
+const bkFile=()=>{const data={};bkKeys().forEach(k=>data[k]=localStorage.getItem(k));
+  const blob=new Blob([JSON.stringify({app:'chalkak',v:1,at:new Date().toISOString(),data})],{type:'application/json'});
+  return new File([blob],`찰칵단어-백업-${isoDay()}.json`,{type:'application/json'})};
+function bkDot(){const lb=store.get('lastBackup',null);const real=sets.some(x=>x.name!=='예시 단어장'&&x.words.length);
+  $('#dataBtn').classList.toggle('dot',real&&days.length>=3&&(!lb||dayDiff(lb,isoDay())>=14))}
+function renderData(){const nw=sets.reduce((a,x)=>a+x.words.length,0);const lb=store.get('lastBackup',null);
+  $('#dataSum').innerHTML=`단어장 <b>${sets.length}개</b> · 단어 <b>${nw}개</b> · 공부한 날 <b>${days.length}일</b><br>마지막 백업: ${lb?md(lb)+(dayDiff(lb,isoDay())?` (${dayDiff(lb,isoDay())}일 전)`:' (오늘)'):'아직 없어요'}`;
+  $('#bkShare').hidden=!canShareFile(bkFile())}
+const bkDone=()=>{store.set('lastBackup',isoDay());renderData();bkDot();$('#bkMsg').textContent='백업 파일을 만들었어요. 파일 앱이나 카톡 나에게 보내기에 보관해 두세요.'};
+$('#dataBtn').addEventListener('click',()=>{$('#bkMsg').textContent='';renderData();$('#dataDlg').showModal()});
+$('#bkSave').addEventListener('click',()=>{const f=bkFile();saveBlob(f,f.name);bkDone()});
+$('#bkShare').addEventListener('click',async()=>{const f=bkFile();try{await navigator.share({files:[f],title:'찰칵단어 백업'});bkDone()}catch(e){if(e&&e.name!=='AbortError')$('#bkMsg').textContent='보내기가 안 돼요. "백업 파일 저장"을 써 주세요.'}});
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());
+    if(!o||o.app!=='chalkak'||typeof o.data!=='object'||!Object.keys(o.data).every(k=>k.startsWith('vq_')))throw new Error('찰칵단어 백업 파일이 아니에요.');
+    let ns=0;try{ns=JSON.parse(o.data.vq_sets||'[]').length}catch(_){}
+    if(!confirm(`${o.at?md(o.at.slice(0,10))+'에 만든 ':''}백업이에요. 단어장 ${ns}개를 불러오면 지금 이 기기의 단어장과 기록은 백업 내용으로 바뀌어요. 계속할까요?`))return;
+    bkKeys().forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));
+    localStorage.setItem('vq_lastBackup',JSON.stringify(isoDay()));location.reload()}
+  catch(err){$('#bkMsg').innerHTML='<span class="warn">'+esc(err.message&&/[가-힣]/.test(err.message)?err.message:'파일을 읽지 못했어요. 찰칵단어 백업 파일인지 확인해 주세요.')+'</span>'}});
+
+/* ================= 2. 시험 D-day 계획 ================= */
+/* st.plan = {exam:'YYYY-MM-DD', a, b(단어 번호 범위), start, done:{영어:1}, pick:{d, en:[...]}} */
+{const t=isoDay();let ch=false;sets.forEach(st=>{if(st.plan&&dayDiff(st.plan.exam,t)>3){delete st.plan;ch=true}});if(ch)store.set('sets',sets)}
+function planMark(en,ok,d){const p=curSet().plan;if(!p||!ok)return;const k=en.toLowerCase();if(d>0)p.done[k]=1;else delete p.done[k]}
+const planInfo=st=>{const p=st.plan,t=isoDay();const all=st.words.slice(p.a-1,p.b).filter(validW);
+  const isDone=w=>!!p.done[w.en.toLowerCase()];const left=all.filter(w=>!isDone(w));const dl=dayDiff(t,p.exam);
+  if(dl<0)return{state:'past',all,left,dl};
+  if(dl===0)return{state:'exam',all,left,dl,queue:all};
+  if(!left.length)return{state:'done',all,left,dl,queue:all};
+  const per=Math.ceil(left.length/dl);
+  if(!p.pick||p.pick.d!==t){p.pick={d:t,en:left.slice(0,per).map(w=>w.en.toLowerCase())};store.set('sets',sets)}
+  const pk=new Set(p.pick.en);const today=all.filter(w=>pk.has(w.en.toLowerCase()));const tLeft=today.filter(w=>!isDone(w));
+  return{state:'go',all,left,dl,per,today,tLeft,queue:tLeft.length?tLeft:left.slice(0,per)}};
+function renderPlan(){const box=$('#planBox');if(!box)return;
+  const L=sets.filter(st=>st.plan&&dayDiff(isoDay(),st.plan.exam)>=0);
+  if(!L.length||step===3||step===5){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=L.map(st=>{const P=planInfo(st);const nd=P.all.length-P.left.length;const pct=P.all.length?Math.round(nd/P.all.length*100):0;
+    const msg=P.state==='exam'?'오늘 시험 날이에요! 전체를 한 번 훑고 가요.':P.state==='done'?'다 외웠어요! 시험 날까지 전체 복습만 하면 돼요.':
+      P.tLeft.length?`오늘 분량 ${P.today.length}개 중 <b>${P.tLeft.length}개</b> 남았어요.`:'오늘 분량 끝! 🎉 남은 단어를 미리 해도 좋아요.';
+    const lbl=P.state==='exam'?`전체 총복습 (${P.queue.length})`:P.state==='done'?`전체 복습 시험 (${P.queue.length})`:P.tLeft.length?`오늘 분량 시험 (${P.queue.length})`:`남은 단어 더 하기 (${P.queue.length})`;
+    return `<div class="pl"><div class="pl-h"><span class="dd${P.dl===0?' now':''}">${P.dl===0?'D-DAY':'D-'+P.dl}</span><b>${esc(st.name)}</b><span>시험 ${md(st.plan.exam)}</span></div>
+      <div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="외운 단어 비율"><i style="width:${pct}%"></i></div>
+      <p class="meta">외운 단어 ${nd} / ${P.all.length} · ${msg}</p>
+      <div class="row"><button class="red" data-pq="${esc(st.id)}">${lbl}</button><button class="ghost" data-pc="${esc(st.id)}">카드로 외우기</button></div></div>`}).join('')}
+const startCards=list=>{deck=list.map(w=>({en:w.en,ko:w.ko}));if(settings.shuffle)shuffle(deck);fi=0;go(5);showCard()};
+$('#planBox').addEventListener('click',e=>{const b=e.target.closest('[data-pq],[data-pc]');if(!b)return;const id=b.dataset.pq||b.dataset.pc;
+  const st=sets.find(x=>x.id===id);if(!st||!st.plan)return renderPlan();const P=planInfo(st);if(!P.queue||!P.queue.length)return renderPlan();
+  curId=id;words=curSet().words;store.set('cur',curId);if(b.dataset.pq)makeQuiz(P.queue,{review:true});else startCards(P.queue)});
+function renderPlanEdit(){const b=$('#planBtn');if(!b)return;const p=curSet().plan;
+  if(p){const dl=dayDiff(isoDay(),p.exam);b.textContent=dl>=0?`📅 시험 ${dl?'D-'+dl:'D-DAY'} · ${md(p.exam)}`:'📅 지난 시험 계획';$('#planDate').value=p.exam}
+  else b.textContent='📅 시험 날짜 정하기';
+  $('#planDel').hidden=!p;$('#planDate').min=isoDay();
+  const r=rangeVal();$('#planHint').textContent=r.err?r.err:`${r.a}~${r.b}번 단어 ${rangeWords().length}개를 시험 전날까지 하루씩 나눠서 외워요. 범위를 바꾸려면 위 "출제 범위" 칸을 고쳐요.`;
+  $('#planSave').textContent=p?'계획 다시 만들기':'계획 만들기'}
+['#rFrom','#rTo'].forEach(k=>$(k).addEventListener('input',renderPlanEdit));
+$('#planBtn').addEventListener('click',()=>{const pe=$('#planEdit');pe.hidden=!pe.hidden;$('#planMsg').textContent='';renderPlanEdit();if(!pe.hidden&&!$('#planDate').value)$('#planDate').value=isoDay(7)});
+$('#planSave').addEventListener('click',()=>{const v=$('#planDate').value,t=isoDay();const m=$('#planMsg');
+  if(!v){m.innerHTML='<span class="warn">시험 날짜를 골라 주세요.</span>';return}
+  if(v<t){m.innerHTML='<span class="warn">오늘이나 그 뒤 날짜를 골라 주세요.</span>';return}
+  const r=rangeVal();const n=rangeWords().length;if(r.err||!n){m.innerHTML='<span class="warn">'+esc(r.err||'단어가 없어요.')+'</span>';return}
+  curSet().plan={exam:v,a:r.a,b:r.b,start:t,done:{}};store.set('sets',sets);$('#planEdit').hidden=true;
+  const dl=dayDiff(t,v);m.textContent=dl?`계획을 만들었어요. ${dl}일 동안 하루 ${Math.ceil(n/dl)}개 정도씩 외우면 돼요. 맨 위 계획 카드에서 시작해요.`:'오늘이 시험 날이라 전체 총복습으로 잡았어요.';
+  renderPlanEdit();renderPlan();window.scrollTo({top:0,behavior:'smooth'})});
+$('#planDel').addEventListener('click',()=>{delete curSet().plan;store.set('sets',sets);$('#planEdit').hidden=true;$('#planMsg').textContent='계획을 지웠어요.';renderPlanEdit();renderPlan()});
+
+/* ================= 3. 결과 한 장 공유 ================= */
+const LOGO_D='M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15';
+const O_D='M30 6c13 1 21 11 20 23-1 13-12 21-24 20C13 48 5 38 7 25 9 14 18 7 33 9';
+async function makeShare(){
+  const F='"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif';
+  try{await Promise.all(['800 60px','700 40px','500 30px'].map(w=>document.fonts.load(`${w} "Pretendard Variable"`,'찰칵단어 시험 0123')))}catch(_){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const n=quiz.length,ok=okCount(),pct=n?Math.round(ok/n*100):0;const wrong=quiz.filter(q=>q.res&&q.res.ok!==true);
+  const fit=(t,mw)=>{t=String(t);if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#3466f6');bg.addColorStop(1,'#7b5cff');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(56,56,W-112,H-112,48);x.fill();
+  x.save();x.translate(112,104);x.scale(1.1,1.1);const lg=x.createLinearGradient(0,0,64,64);lg.addColorStop(0,'#3466f6');lg.addColorStop(1,'#7b5cff');
+  x.strokeStyle=lg;x.lineCap='round';x.lineWidth=7.5;x.stroke(new Path2D(LOGO_D));x.strokeStyle='#ff7a45';x.lineWidth=3.6;
+  ['M49.5 5.5l-1.8 5.2','M57.5 10.5l-4.8 3','M59 19.5h-5.4'].forEach(d=>x.stroke(new Path2D(d)));x.restore();
+  x.textBaseline='middle';x.fillStyle='#111318';x.font=`800 44px ${F}`;x.fillText('찰칵단어',198,142);
+  x.textAlign='right';x.fillStyle='#6b7280';x.font=`500 32px ${F}`;x.fillText(new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'}),W-116,142);
+  x.textAlign='center';x.fillStyle='#111318';x.font=`700 44px ${F}`;x.fillText(fit(curSet().name+' 단어시험',820),W/2,262);
+  x.textBaseline='alphabetic';x.font=`800 210px ${F}`;const bw=x.measureText(String(ok)).width;x.font=`700 92px ${F}`;const sm=` / ${n}`;const sw=x.measureText(sm).width;
+  const sx=W/2-(bw+sw)/2,by=548;x.textAlign='left';x.fillStyle='#ef4136';x.font=`800 210px ${F}`;x.fillText(String(ok),sx,by);x.font=`700 92px ${F}`;x.fillStyle='#9aa0aa';x.fillText(sm,sx+bw,by);
+  const ring=new Path2D(),rx=(bw+sw)/2+80,ry=150;ring.addPath(new Path2D(O_D),new DOMMatrix().translate(W/2,by-76).scale(rx/22,ry/22).translate(-28,-28));
+  x.strokeStyle='#ef4136';x.lineWidth=9;x.lineCap='round';x.stroke(ring);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111318';x.font=`700 46px ${F}`;
+  x.fillText(pct===100?'만점! 완벽해요':pct>=80?`${pct}점 · 거의 다 왔어요`:pct>=50?`${pct}점 · 틀린 것만 한 번 더!`:`${pct}점 · 천천히 다시 외워 봐요`,W/2,762);
+  const sk=streakNow();if(sk.n){const tx=`🔥 ${sk.n}일 연속 공부`;x.font=`700 34px ${F}`;const tw=x.measureText(tx).width+56;
+    x.fillStyle='#fff1ee';x.beginPath();x.roundRect(W/2-tw/2,812,tw,64,32);x.fill();x.fillStyle='#ef4136';x.fillText(tx,W/2,845)}
+  x.fillStyle='#e7e9ee';x.fillRect(116,912,W-232,2);
+  x.textAlign='left';x.fillStyle='#111318';x.font=`700 36px ${F}`;x.fillText('틀린 단어',116,966);
+  x.textAlign='right';x.fillStyle='#6b7280';x.font=`500 32px ${F}`;x.fillText(wrong.length?`${wrong.length}개`:'',W-116,966);
+  if(!wrong.length){x.textAlign='center';x.fillStyle='#16a34a';x.font=`700 44px ${F}`;x.fillText('하나도 안 틀렸어요 👏',W/2,1100)}
+  else{const max=wrong.length>5?4:5;wrong.slice(0,max).forEach((q,i)=>{const y=1030+i*56;x.textAlign='left';x.fillStyle='#111318';x.font=`700 36px ${F}`;x.fillText(fit(q.en,400),116,y);
+      x.fillStyle='#6b7280';x.font=`500 34px ${F}`;x.fillText(fit(q.ko,420),548,y)});
+    if(wrong.length>5){x.textAlign='left';x.fillStyle='#9aa0aa';x.font=`500 32px ${F}`;x.fillText(`외 ${wrong.length-4}개`,116,1030+4*56)}}
+  x.textAlign='center';x.fillStyle='#9aa0aa';x.font=`500 28px ${F}`;x.fillText('단어장 찍으면 바로 시험 · 찰칵단어',W/2,H-104);
+  return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
+let shareFile=null;
+$('#shareRes').addEventListener('click',async()=>{if(!quiz.some(q=>q.res))return;busy('결과 이미지 만드는 중…');
+  try{const b=await makeShare();shareFile=new File([b],`찰칵단어-결과-${isoDay()}.png`,{type:'image/png'});
+    const im=$('#shareImg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);$('#shGo').hidden=!canShareFile(shareFile);busy();$('#shareDlg').showModal()}
+  catch(e){busy();sndMsg('이미지를 만들지 못했어요')}});
+$('#shGo').addEventListener('click',async()=>{if(!shareFile)return;try{await navigator.share({files:[shareFile],title:'오늘 단어시험 결과'})}catch(_){}});
+$('#shSave').addEventListener('click',()=>{if(shareFile)saveBlob(shareFile,shareFile.name)});
+
+/* ================= 4. 인쇄용 시험지 ================= */
+let prDir='en2ko';
+const prSeg=()=>document.querySelectorAll('#prDir button').forEach(b=>b.classList.toggle('on',b.dataset.v===prDir));
+$('#prDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prDir=b.dataset.v;prSeg()});
+$('#prCnt').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9]/g,'');if(v!==e.target.value)e.target.value=v});
+$('#printBtn').addEventListener('click',()=>{const r=rangeVal();const L=rangeWords();
+  prDir=settings.dir==='listen'?'ko2en':settings.dir;prSeg();$('#prCnt').value=$('#cntIn').value;$('#prCnt').placeholder=`최대 ${L.length}개`;
+  $('#prSum').innerHTML=r.err?`<span class="warn">${esc(r.err)}</span>`:`<b>${esc(curSet().name)}</b> · ${r.a}~${r.b}번 단어 ${L.length}개<br><span style="font-size:13px">범위는 단어장 화면의 "출제 범위" 칸을 따라요.</span>`;
+  $('#prGo').disabled=!!r.err||!L.length;$('#printDlg').showModal()});
+function buildPrint(){const st=curSet();const L=rangeWords();let n=parseInt($('#prCnt').value,10);if(!(n>=1))n=L.length;n=Math.min(n,L.length);
+  let base=L.map(w=>({en:w.en,ko:w.ko}));if($('#prShuf').checked)shuffle(base);base=base.slice(0,n);
+  base.forEach(q=>{q.show=prDir==='mix'?(Math.random()<.5?'en':'ko'):prDir==='en2ko'?'en':'ko'});
+  const vers=$('#prAB').checked?['A','B']:[''];const inst=prDir==='en2ko'?'영어 단어의 뜻을 쓰세요.':prDir==='ko2en'?'뜻에 맞는 영어 단어를 쓰세요.':'빈칸에 뜻이나 영어 단어를 쓰세요.';
+  const V=v=>v?`<span class="v">${v}형</span>`:'';const keys=[];let h='';
+  vers.forEach((v,i)=>{const qs=i===0?base:shuffle(base.slice());keys.push({v,qs});
+    h+=`<div class="ps"><h1>${esc(st.name)} 단어시험${V(v)}</h1><div class="pm"><span>날짜<i></i></span><span>번호<i class="s"></i></span><span>이름<i></i></span><span>점수<i class="s"></i> / ${qs.length}</span></div><p class="pi">${inst}</p>
+    <ol>${qs.map((q,j)=>`<li><span class="no">${j+1}</span><span class="q">${esc(q.show==='en'?q.en:q.ko)}</span><span class="ln"></span></li>`).join('')}</ol><p class="pf">찰칵단어로 만든 시험지</p></div>`});
+  if($('#prKey').checked)keys.forEach(({v,qs})=>{h+=`<div class="ps"><h1>${esc(st.name)} 답지${V(v)}</h1><div class="pm"><span>${qs.length}문제</span></div>
+    <ol class="k">${qs.map((q,j)=>`<li><span class="no">${j+1}</span><span class="q">${esc(q.show==='en'?q.en:q.ko)}</span><b>${esc(q.show==='en'?q.ko:q.en)}</b></li>`).join('')}</ol></div>`});
+  $('#printArea').innerHTML=h}
+$('#prGo').addEventListener('click',()=>{buildPrint();$('#printDlg').close();setTimeout(()=>window.print(),80)});
+window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
+
+renderWords();renderReview();renderStreak();bkDot();
 /* 자정이 지나거나 앱으로 돌아오면 날짜 다시 계산 */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderStreak();renderReview()}});
 if(isSampleInit)$('#upmsg').textContent='지금은 예시 단어 8개가 들어 있어요. ② 단어장에서 바로 체험해 볼 수 있어요.';
@@ -1072,5 +1320,6 @@ if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||
 useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·한글 뜻 의미 비교·백지테스트 채점)을 쓸 수 없어요. 단어 직접 입력과 영어 단어 채점은 돼요.</span>'}).catch(()=>{});
 }
 </script>
+<div id="printArea"></div>
 </body>
 </html>
