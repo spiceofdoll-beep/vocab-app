@@ -134,9 +134,13 @@ td.x{width:44px}td.x button{border:0;min-height:40px;padding:0;width:40px;color:
 .qno{font:700 15px var(--f);color:var(--brand);background:var(--brandsoft);border-radius:var(--pill);padding:5px 12px}
 .qhint{font-size:15px;color:var(--mute);margin:14px 0 2px}
 .qword{font-size:clamp(32px,6.4vw,50px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:2px 0 18px;word-break:keep-all;overflow-wrap:anywhere}
-.ans{display:block;width:100%;height:clamp(110px,18vh,150px);font:500 clamp(30px,5vw,40px)/1.3 var(--f);padding:0 20px;border-radius:18px;border:1.5px solid var(--rule);background:var(--soft);color:var(--ink)}
-.ans:focus{border-color:var(--brand);background:var(--paper);outline:none}
-.ans::placeholder{color:var(--mute);font-size:17px;font-weight:400}
+.wpad{position:relative;width:100%;height:clamp(240px,38vh,380px);border-radius:18px;background:#fffef9;border:1.5px solid #ebe5d6;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+background-image:linear-gradient(to bottom,transparent 66%,#ece6d6 66%,#ece6d6 calc(66% + 1.5px),transparent calc(66% + 1.5px))}
+.wpad.sm{height:clamp(200px,30vh,300px)}
+.wpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.wpad .ph{position:absolute;left:20px;top:16px;right:20px;color:#a9a493;font-size:16px;pointer-events:none}
+.padbar{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
+.res .ink{display:block;max-width:min(260px,100%);max-height:96px;margin-top:8px;border-radius:10px;border:1px solid var(--rule);background:#fff}
 .res .ans{height:96px;font-size:28px}
 .tools{display:flex;gap:8px;justify-content:space-between;margin:10px 0 0;flex-wrap:wrap}
 .tool{display:inline-flex;background:var(--soft);border-radius:var(--pill);padding:4px;gap:2px}
@@ -417,13 +421,13 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
   <div class="qhint" id="qhint"></div>
   <div class="qword" id="qword"></div>
   <div id="ansSlot"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="clrlink" id="clr">지우고 다시 쓰기</button></div>
+  <div class="padbar"><span class="note" id="qPenNote" style="margin:0"></span><button class="clrlink" data-touchtg hidden>🖐 손가락으로도 쓰기: 끔</button><span style="flex:1"></span><button class="clrlink" id="undo">한 획 지우기</button><button class="clrlink" id="clr">지우고 다시 쓰기</button></div>
   <div class="nav"><button id="prev">← 이전</button><button class="main" id="next">다음 →</button></div>
   <div class="dots" id="dots"></div>
 </div></section>
 
 <section id="s4"><div class="card">
-  <div class="score"><div class="big" id="big"></div><div><p id="scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">글자가 잘못 인식됐으면 "다시 쓰기"를 눌러요. 동그라미나 빗금을 누르면 정답/오답을 바꿀 수 있어요.</p></div></div>
+  <div class="score"><div class="big" id="big"></div><div><p id="scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">채점이 틀렸으면 동그라미나 빗금을 눌러 바꿀 수 있어요. 한 문제만 새로 쓰려면 "다시 쓰기"를 눌러요.</p></div></div>
   <div class="row"><button class="red" id="retryWrong">틀린 것만 다시 풀기</button><button id="retryAll">처음부터 다시</button><button class="ghost" id="backWords">단어 목록으로</button><button id="shareRes">📤 결과 공유</button></div>
   <p class="revnote" id="revNote"></p>
   <ul class="res" id="res"></ul>
@@ -723,30 +727,68 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 const makeQuiz=(list,opt={})=>{
   let l=list.map(w=>({en:w.en,ko:w.ko}));
   if(opt.review){shuffle(l);const d=settings.dir;
-    quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',answer:'',res:null}));
+    quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',strokes:[],res:null}));
     cur=0;quizHist=null;enableSteps();go(3);return}
   if(settings.wrongOnly){l=l.filter(w=>{const s=stat(w.en);return s.w>s.c||s.w>=2}).sort((a,b)=>stat(b.en).w-stat(a.en).w)}
   if(settings.shuffle)shuffle(l);
   const n=cntVal();if(n===false)return;if(n)l=l.slice(0,n);
   const d=settings.dir;
-  quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',answer:'',res:null}));
+  quiz=l.map(w=>({...w,show:d==='mix'?(Math.random()<.5?'en':'ko'):d==='en2ko'?'en':d==='listen'?'listen':'ko',strokes:[],res:null}));
   cur=0;quizHist=null;enableSteps();go(3);
 };
 
 /* ---------- 펜 공통 (백지테스트 캔버스) ---------- */
 const INK='#1c2230';
 let allowTouch=false;
-const markPen=()=>{penSeen=true;$('#bPenNote').textContent='✏️ 펜 인식됨 · 손바닥은 무시해요';touchUI()};
+const markPen=()=>{penSeen=true;['#bPenNote','#qPenNote'].forEach(k=>$(k).textContent='✏️ 펜 인식됨 · 손바닥은 무시해요');touchUI()};
 const touchUI=()=>document.querySelectorAll('[data-touchtg]').forEach(b=>{b.hidden=!penSeen;b.textContent='🖐 손가락으로도 쓰기: '+(allowTouch?'켬':'끔')});
 
-/* ---------- 답 입력칸 (아이패드 Scribble) ---------- */
-const ANS_ATTR='type="text" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false"';
-const hasAns=q=>!!q.answer.trim();
-/* 문제마다 입력칸을 새로 만들어요. 늦게 변환된 글자가 다음 문제 칸에 들어가지 않게 */
-const makeAns=q=>{$('#ansSlot').innerHTML=`<input class="ans" id="ans" ${ANS_ATTR} enterkeyhint="next" aria-label="답 쓰는 칸" placeholder="여기에 애플펜슬로 써 보세요">`;
-  const el=$('#ans');el.value=q.answer;
-  el.addEventListener('input',()=>{q.answer=el.value;renderDots()});
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('#next').click()}})};
+/* ---------- 답 쓰는 칸: 손글씨를 글자로 바꾸지 않고 쓴 그대로 남겨요 (채점할 때 AI가 읽어요) ---------- */
+const hasInk=st=>!!st&&st.some(s=>!s.erase);
+const hasAns=q=>hasInk(q.strokes);
+/* 좌표는 칸 너비 기준(0~1)으로 저장해서 화면을 돌려도 글씨 모양이 그대로예요 */
+const plw=(p,w)=>Math.max(2.2,Math.min(w,760)*0.0085*(0.55+(p||.5)*0.9));
+const makePad=(host,o,onChange)=>{
+  host.innerHTML=`<div class="wpad ${o.cls||''}"><span class="ph">${o.ph}</span><canvas aria-label="손글씨 답 쓰는 칸"></canvas></div>`;
+  const pad=host.firstChild,cv=pad.querySelector('canvas'),phEl=pad.querySelector('.ph'),ctx=cv.getContext('2d');let W=0,drawing=null;
+  const prep=()=>{const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.strokeStyle=ctx.fillStyle=INK;ctx.lineCap='round';ctx.lineJoin='round'};
+  const seg=(a,b)=>{ctx.lineWidth=plw(b[2],W);ctx.beginPath();ctx.moveTo(a[0]*W,a[1]*W);ctx.lineTo(b[0]*W,b[1]*W);ctx.stroke()};
+  const draw=s=>{const P=s.pts;if(P.length===1){ctx.beginPath();ctx.arc(P[0][0]*W,P[0][1]*W,plw(P[0][2],W)/2,0,7);ctx.fill()}else for(let i=1;i<P.length;i++)seg(P[i-1],P[i])};
+  const redraw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);prep();const st=o.get();st.forEach(draw);phEl.style.display=hasInk(st)?'none':''};
+  const size=()=>{const r=pad.getBoundingClientRect();if(!r.width)return;W=r.width;const d=devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(r.height*d);redraw()};
+  new ResizeObserver(size).observe(pad);
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width,e.pointerType==='mouse'?.5:(e.pressure||.5)]};
+  cv.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='pen'&&!penSeen)markPen();
+    if(penSeen&&!allowTouch&&e.pointerType==='touch')return;
+    if(drawing)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    const s={pts:[pt(e)]};o.get().push(s);drawing={id:e.pointerId,s};phEl.style.display='none';prep();draw(s)});
+  cv.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];const P=drawing.s.pts;prep();
+    for(const ev of (evs.length?evs:[e])){const p=pt(ev);const l=P[P.length-1];P.push(p);seg(l,p)}});
+  const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;redraw();onChange&&onChange()}};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  const ch=()=>{redraw();onChange&&onChange()};
+  return{undo(){const st=o.get();if(st.length){st.pop();ch()}},clear(){o.get().length=0;ch()}}};
+let qpad=null;
+const makeAns=q=>{qpad=makePad($('#ansSlot'),{get:()=>q.strokes,ph:'여기에 애플펜슬로 써 보세요. 쓴 글씨 그대로 남아요.'},renderDots)};
+/* 채점용 그림: 글씨 부분만 잘라 흰 바탕에 검은 글씨로. no가 있으면 왼쪽에 문항 번호 */
+const inkCanvas=(st,no)=>{const R=900;let x0=9,y0=9,x1=-9,y1=-9;
+  st.forEach(s=>s.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));
+  const pd=.03;x0-=pd;y0-=pd;x1+=pd;y1+=pd;const cw=(x1-x0)*R,chh=(y1-y0)*R;
+  const k=Math.min(2.2,Math.max(1,200/chh),1600/cw),L=no?90:0;
+  const c=document.createElement('canvas');c.width=Math.round(cw*k)+L+10;c.height=Math.max(no?140:60,Math.round(chh*k)+20);const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  if(no){x.fillStyle='#1d4ed8';x.font='bold 40px sans-serif';x.textBaseline='middle';x.fillText(no+')',12,c.height/2);
+    x.strokeStyle='#cbd5e1';x.lineWidth=2;x.beginPath();x.moveTo(L-6,8);x.lineTo(L-6,c.height-8);x.stroke()}
+  const oy=(c.height-chh*k)/2,X=p=>L+(p[0]-x0)*R*k,Y=p=>oy+(p[1]-y0)*R*k;
+  x.strokeStyle=x.fillStyle='#111';x.lineCap='round';x.lineJoin='round';
+  st.forEach(s=>{const P=s.pts;x.lineWidth=Math.max(4,plw(P[0][2],R))*k;x.beginPath();x.moveTo(X(P[0]),Y(P[0]));
+    if(P.length===1)x.lineTo(X(P[0])+.1,Y(P[0]));for(let i=1;i<P.length;i++)x.lineTo(X(P[i]),Y(P[i]));x.stroke()});
+  return c};
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 
 const renderDots=()=>{$('#dots').innerHTML=quiz.map((q,i)=>`<button data-q="${i}" class="${hasAns(q)?'done':''} ${i===cur?'cur':''}" aria-label="${i+1}번 문제">${i+1}</button>`).join('')};
 const showQ=()=>{const q=quiz[cur];if(!q)return;
@@ -758,6 +800,14 @@ const showQ=()=>{const q=quiz[cur];if(!q)return;
   makeAns(q);renderDots()};
 
 /* ---------- 채점 ---------- */
+/* 1단계: 정답을 알려주지 않고 손글씨만 그대로 읽기 (정답 쪽으로 끼워 맞추는 것 방지) */
+const READ=items=>`첨부한 이미지 ${items.length}장은 학생이 애플펜슬로 쓴 단어 시험 답안이야. 각 이미지 왼쪽에 파란색으로 문항 번호가 있어.
+각 답안에 쓰인 글자를 보이는 그대로 옮겨 적어.
+- 글씨를 날려 썼어도 최대한 읽어. 철자가 틀려 보여도 절대 고치거나 맞는 단어로 바꾸지 마. 쓴 그대로 적어.
+- 줄 긋고 고친 부분은 최종으로 남은 글자만 적어.
+- 정말 못 읽는 글자만 ?로 적어.
+- 각 문항의 글자 종류: ${items.map((o,k)=>`${k+1})${o.q.show==='en'?'한글':'영어'}`).join(' ')}
+JSON만 답해: {"answers":[{"no":1,"text":"..."}]}`;
 /* 한글 뜻 중 글자가 다른 것만 의미 비교 */
 const JUDGE=items=>`중학생 영어 단어 시험의 우리말 뜻 답안을 채점해. 학생 답이 정답 뜻 중 하나와 의미가 같으면 정답이야.
 - 비슷한 말, 어미·조사 차이(빌리다/빌림), '~을/~에게' 생략, 띄어쓰기 차이는 정답.
@@ -776,15 +826,27 @@ const enHint=(r,a)=>{if(!r)return'';if(r.length<a.length)return'글자가 빠졌
 
 /* 영어는 기기 안에서 바로 채점. 한글 뜻은 글자 비교 후, 다른 것만 AI로 의미 비교(AI가 없으면 직접 채점) */
 const gradeList=async list=>{
-  const judge=[];
-  for(const q of list){const read=q.answer.trim();
-    if(!read){q.res={read:'',ok:false,note:'답을 쓰지 않았어요'};continue}
-    if(q.show!=='en'){const r=nEn(read),keys=enKeys(q.en);const hit=keys.includes(r);
-      q.res={read,ok:hit,note:hit?'':enHint(r,nEn(alts(q.en)[0]||q.en))}}
-    else{const r=nKo(read);const hit=alts(q.ko).some(a=>{const b=nKo(a);return b&&(b===r||(r.length>=2&&(b.includes(r)||r.includes(b))))});
-      if(hit)q.res={read,ok:true,note:''};
-      else if(!sample)q.res={read,ok:null,note:'직접 채점: 정답과 비교해서 동그라미/빗금을 눌러 주세요'};
-      else{q.res=null;judge.push({q,read})}}}
+  const judge=[],todo=[];
+  for(const q of list){q.img=null;
+    if(!hasInk(q.strokes)){q.res={read:'',ok:false,note:'답을 쓰지 않았어요'};continue}
+    q.img=inkCanvas(q.strokes,0).toDataURL('image/png');
+    if(!sample){q.res={read:null,ok:null,note:'직접 채점: 내 글씨와 정답을 비교해서 동그라미/빗금을 눌러 주세요'};continue}
+    q.res=null;todo.push({q})}
+  if(todo.length){
+    let lim=4;try{if(sample.limits){const L=await sample.limits();const m=typeof L.images==='number'?L.images:(L.maxImages||L.images_per_call);if(typeof m==='number'&&m>0)lim=Math.min(4,m)}}catch(_){}
+    try{for(let i=0;i<todo.length;i+=lim){
+      const batch=todo.slice(i,i+lim);busy(`손글씨 읽는 중… (${Math.min(i+lim,todo.length)}/${todo.length})`);
+      const images=[];for(let k=0;k<batch.length;k++)images.push(await toBlob(inkCanvas(batch[k].q.strokes,k+1)));
+      const r=await sample.json(READ(batch),{images,modelTier:'complex'});
+      const arr=(r&&r.answers)||(Array.isArray(r)?r:[]);
+      batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];o.read=m?String(m.text??'').trim():null})}
+    }catch(e){const noCode=/접속 코드가 있어야/.test(e&&e.message||'');todo.forEach(o=>{if(o.read===undefined)o.q.res={read:null,ok:null,note:noCode?'직접 채점: 내 글씨와 정답을 비교해서 동그라미/빗금을 눌러 주세요':'AI로 글씨를 못 읽었어요('+errMsg(e)+'). 내 글씨를 보고 직접 눌러 주세요'}})}
+    for(const o of todo){const q=o.q,read=o.read;if(q.res)continue;
+      if(!read||/^[?\s]+$/.test(read)){q.res={read:null,ok:null,note:'글씨를 알아보기 어려워요. 내 글씨를 보고 직접 눌러 주세요'};continue}
+      if(q.show!=='en'){const r=nEn(read),keys=enKeys(q.en);const hit=keys.includes(r);
+        q.res={read,ok:hit,note:hit?'':enHint(r,nEn(alts(q.en)[0]||q.en))}}
+      else{const r=nKo(read);const hit=alts(q.ko).some(a=>{const b=nKo(a);return b&&(b===r||(r.length>=2&&(b.includes(r)||r.includes(b))))});
+        if(hit)q.res={read,ok:true,note:''};else judge.push({q,read})}}}
   try{
     for(let i=0;i<judge.length;i+=15){
       const batch=judge.slice(i,i+15);busy('뜻 비교하는 중…');
@@ -809,11 +871,12 @@ const grade=async()=>{
   saveWords();markDay();enableSteps();renderRes();go(4);
 };
 /* 다시 쓰기: 그 문제 하나만 새로 쓰고 채점 */
-const regrade=async q=>{if(!(q.draft||'').trim())return;q.answer=q.draft;q.edit=false;await gradeList([q]);if(quizHist)quizHist.ok=okCount();saveWords();renderRes()};
+const regrade=async q=>{if(!hasInk(q.draft))return;q.strokes=q.draft;q.draft=null;q.edit=false;await gradeList([q]);if(quizHist)quizHist.ok=okCount();saveWords();renderRes()};
 
 const O='<svg viewBox="0 0 56 56" fill="none"><path d="M30 6c13 1 21 11 20 23-1 13-12 21-24 20C13 48 5 38 7 25 9 14 18 7 33 9" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/></svg>';
 const X='<svg viewBox="0 0 56 56" fill="none"><path d="M44 8L12 48" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg>';
 const Q='<svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="20" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="4 5"/><text x="28" y="35" text-anchor="middle" font-size="20" fill="var(--mute)" font-family="Noto Sans KR">?</text></svg>';
+let rpads={};
 const renderRes=()=>{
   const n=quiz.length,ok=quiz.filter(q=>q.res&&q.res.ok===true).length,un=quiz.filter(q=>q.res&&q.res.ok===null).length;
   $('#big').innerHTML=`${ok}<span style="font-size:.55em"> / ${n}</span><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M110 8C170 8 196 30 192 54 188 80 140 94 96 92 44 90 6 74 8 48 10 22 50 6 120 12" fill="none" stroke="var(--red)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
@@ -827,13 +890,14 @@ const renderRes=()=>{
    $('#revNote').innerHTML=[wn?`📅 틀린 단어 <b>${wn}개</b>는 내일 "오늘 복습"에 다시 나와요.`:'',later?`맞힌 복습 단어 ${later}개는 며칠 뒤 한 번 더 확인해요.`:'',grad?`🎉 ${grad}개는 완전히 외웠어요.`:''].filter(Boolean).join(' ')}
   $('#res').innerHTML=quiz.map((q,i)=>{const r=q.res||{};const ans=q.show==='en'?q.ko:q.en;
     if(q.edit)return `<li><div class="edit"><div class="w" style="margin-bottom:8px">${i+1}. ${q.show==='listen'?'🔊 듣기 · '+esc(q.ko):esc(q.show==='en'?q.en:q.ko)}</div>
-      <input class="ans" data-ans="${i}" ${ANS_ATTR} enterkeyhint="done" aria-label="${i+1}번 답 다시 쓰는 칸" placeholder="여기에 다시 써 주세요" value="${esc(q.draft||'')}">
-      <div class="row" style="margin-top:10px"><button class="main" data-rg="${i}">채점하기</button><button class="ghost" data-rx="${i}">취소</button></div></div></li>`;
+      <div data-pad="${i}"></div>
+      <div class="row" style="margin-top:10px"><button class="main" data-rg="${i}">채점하기</button><button class="ghost" data-ru="${i}">한 획 지우기</button><button class="ghost" data-rx="${i}">취소</button></div></div></li>`;
     return `<li><button class="mk" data-mk="${i}" aria-label="${i+1}번 정답 오답 바꾸기">${r.ok===true?O:r.ok===false?X:Q}</button>
     <div><div class="w">${i+1}. ${q.show==='listen'?'🔊 듣기 · '+esc(q.ko):esc(q.show==='en'?q.en:q.ko)}</div>
-    <div class="a">${r.read!=null&&r.read!==''?`인식된 글자 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(ans)}</b></div>
-    ${r.ok!==true&&r.note?`<div class="nt">${esc(r.note)}</div>`:''}</div>
+    <div class="a">${r.read!=null&&r.read!==''?`AI가 읽은 글자 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(ans)}</b></div>
+    ${r.ok!==true&&r.note?`<div class="nt">${esc(r.note)}</div>`:''}${q.img?`<img class="ink" src="${q.img}" alt="${i+1}번 내 글씨">`:''}</div>
     ${r.ok!==true?`<button class="ghost rw" data-rw="${i}">다시 쓰기</button>`:''}</li>`}).join('');
+  rpads={};document.querySelectorAll('#res [data-pad]').forEach(el=>{const q=quiz[+el.dataset.pad];rpads[el.dataset.pad]=makePad(el,{get:()=>q.draft,cls:'sm',ph:'여기에 다시 써 주세요'})});
 };
 
 /* ---------- 이벤트 ---------- */
@@ -853,23 +917,23 @@ $('#cntIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#shuf').addEventListener('change',e=>{settings.shuffle=e.target.checked;store.set('settings',settings)});
 $('#start').addEventListener('click',()=>{if(rangeVal().err)return;makeQuiz(rangeWords())});
 document.querySelectorAll('[data-touchtg]').forEach(b=>b.addEventListener('click',()=>{allowTouch=!allowTouch;touchUI()}));
-$('#clr').addEventListener('click',()=>{const q=quiz[cur];if(!q)return;q.answer='';makeAns(q);renderDots();$('#ans').focus()});
+$('#clr').addEventListener('click',()=>{if(qpad)qpad.clear()});
+$('#undo').addEventListener('click',()=>{if(qpad)qpad.undo()});
 $('#prev').addEventListener('click',()=>{if(cur>0){cur--;showQ()}});
 $('#next').addEventListener('click',()=>{if(cur<quiz.length-1){cur++;showQ()}else grade()});
 $('#toGrade').addEventListener('click',grade);
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){cur=+b.dataset.q;showQ()}});
-$('#res').addEventListener('input',e=>{const el=e.target.closest('[data-ans]');if(el)quiz[+el.dataset.ans].draft=el.value});
-$('#res').addEventListener('keydown',e=>{const el=e.target.closest('[data-ans]');if(el&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();regrade(quiz[+el.dataset.ans])}});
 $('#res').addEventListener('click',e=>{const t=e.target.closest('button');
-  if(t&&t.dataset.rw){const q=quiz[+t.dataset.rw];q.draft='';q.edit=true;renderRes();$(`[data-ans="${t.dataset.rw}"]`).focus();return}
-  if(t&&t.dataset.rx){quiz[+t.dataset.rx].edit=false;renderRes();return}
-  if(t&&t.dataset.rg){const k=+t.dataset.rg;if((quiz[k].draft||'').trim())regrade(quiz[k]);else $(`[data-ans="${k}"]`).focus();return}
+  if(t&&t.dataset.rw){const q=quiz[+t.dataset.rw];q.draft=[];q.edit=true;renderRes();return}
+  if(t&&t.dataset.ru){const p=rpads[t.dataset.ru];if(p)p.undo();return}
+  if(t&&t.dataset.rx){const q=quiz[+t.dataset.rx];q.edit=false;q.draft=null;renderRes();return}
+  if(t&&t.dataset.rg){const k=+t.dataset.rg;if(hasInk(quiz[k].draft))regrade(quiz[k]);return}
   const b=e.target.closest('[data-mk]');if(!b)return;const q=quiz[+b.dataset.mk];q.res=q.res||{};q.res.ok=q.res.ok!==true;
   if(q.counted!=null)bump(q.en,q.counted,-1);bump(q.en,q.res.ok);q.counted=q.res.ok;
   if(quizHist)quizHist.ok=quiz.filter(x=>x.res&&x.res.ok===true).length;saveWords();renderRes()});
 $('#retryWrong').addEventListener('click',()=>{const w=quiz.filter(q=>q.res&&q.res.ok!==true);if(!w.length)return;
-  quiz=shuffle(w.map(q=>({en:q.en,ko:q.ko,show:q.show,answer:'',res:null})));cur=0;quizHist=null;enableSteps();go(3)});
-$('#retryAll').addEventListener('click',()=>{quiz=quiz.map(q=>({en:q.en,ko:q.ko,show:q.show,answer:'',res:null}));if(settings.shuffle)shuffle(quiz);cur=0;quizHist=null;enableSteps();go(3)});
+  quiz=shuffle(w.map(q=>({en:q.en,ko:q.ko,show:q.show,strokes:[],res:null})));cur=0;quizHist=null;enableSteps();go(3)});
+$('#retryAll').addEventListener('click',()=>{quiz=quiz.map(q=>({en:q.en,ko:q.ko,show:q.show,strokes:[],res:null}));if(settings.shuffle)shuffle(quiz);cur=0;quizHist=null;enableSteps();go(3)});
 $('#backWords').addEventListener('click',()=>go(2));
 $('#setSel').addEventListener('change',e=>{curId=e.target.value;words=curSet().words;store.set('cur',curId);renderWords()});
 $('#delSet').addEventListener('click',e=>{const b=e.currentTarget;if(sets.length<2)return;
@@ -1323,7 +1387,7 @@ if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>
 const AI_URL='https://vocab-ai.spiceofdoll.workers.dev/api/sample';
 function remoteSample(){
   const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('사진을 읽을 수 없어요'));r.readAsDataURL(b)});
-  const getCode=()=>{let c=localStorage.getItem('appCode');if(!c){c=(window.prompt('AI 기능 접속 코드를 넣어 주세요')||'').trim();if(c)localStorage.setItem('appCode',c)}return c};
+  const getCode=()=>{let c=localStorage.getItem('appCode');if(!c&&!sessionStorage.getItem('noCode')){c=(window.prompt('AI 기능 접속 코드를 넣어 주세요 (없으면 취소: 직접 채점해요)')||'').trim();if(c)localStorage.setItem('appCode',c);else sessionStorage.setItem('noCode','1')}return c};
   const call=async(p,opts={})=>{
     if(navigator.onLine===false)throw new Error('인터넷이 연결되어 있지 않아요. 사진 읽기와 AI 채점은 인터넷이 필요해요.');
     const code=getCode();if(!code)throw new Error('접속 코드가 있어야 AI 기능을 쓸 수 있어요');
