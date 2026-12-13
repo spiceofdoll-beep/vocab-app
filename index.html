@@ -320,13 +320,25 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
   body>*:not(#printArea){display:none!important}
   #printArea{display:block}
 }
+
+.isteps{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;counter-reset:st}
+.isteps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:var(--soft);border-radius:16px;padding:14px}
+.isteps li::before{counter-increment:st;content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:15px}
+.isteps b{font-weight:700}
+.isteps .ic{display:inline-grid;place-items:center;vertical-align:-6px;width:26px;height:26px;border-radius:7px;background:var(--paper);border:1px solid var(--rule);color:var(--brand);margin:0 2px}
+.isteps .ic svg{width:16px;height:16px}
+.isteps small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+
+.pillbtn{min-height:40px;padding:0 14px;font-size:14px;font-weight:700;background:var(--brandsoft);color:var(--brand);border-color:transparent;gap:5px}
+.pillbtn svg{width:16px;height:16px}
+@media(max-width:430px){.streak .sx{display:none}.streak{padding:7px 11px}.brand span{font-size:19px}}
 </style>
 </head>
 <body data-app="word" data-step="1">
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./" aria-label="찰칵단어 처음 화면"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3466f6"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><path d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/><g stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"><path d="M49.5 5.5l-1.8 5.2"/><path d="M57.5 10.5l-4.8 3"/><path d="M59 19.5h-5.4"/></g></svg><span>찰칵단어</span></a>
-  <div class="topr"><div class="streak" id="streak" aria-live="polite"></div><button class="iconbtn" id="dataBtn" aria-label="백업과 내 데이터" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
+  <div class="topr"><div class="streak" id="streak" aria-live="polite"></div><button class="pillbtn" id="instTop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>설치</button><button class="iconbtn" id="dataBtn" aria-label="백업과 내 데이터" title="백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
 </header>
 <div class="a2hs" id="a2hs" hidden><span id="a2hsTxt"></span><button class="main" id="a2hsGo" hidden>설치</button><button class="ghost" id="a2hsX" aria-label="안내 닫기">닫기</button></div>
 <div class="hero">
@@ -507,10 +519,30 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
   <div class="stack">
     <button class="red" id="bkSave">백업 파일 저장</button>
     <button id="bkShare" hidden>카톡·파일 앱으로 보내기</button>
+    <button class="ghost" id="instOpen2">📲 앱으로 설치하는 방법</button>
     <label class="btn ghost">백업 파일 불러오기<input type="file" id="bkFile" class="vh" accept=".json,application/json"></label>
   </div>
   <p class="toast" id="bkMsg" aria-live="polite"></p>
   <p class="note">단어장과 공부 기록은 이 기기에만 저장돼요. 기기를 바꾸거나 사파리 기록을 지우면 사라지니 가끔 백업해 두세요. 백업 파일을 다른 기기에서 불러오면 그대로 이어서 쓸 수 있어요. AI 접속 코드는 백업에 넣지 않아요.</p>
+</dialog>
+<dialog class="sheet" id="instDlg" aria-labelledby="inT">
+  <div class="sh-h"><h2 id="inT">앱으로 설치하기</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
+  <div id="instIOS">
+    <p class="sub" style="margin:0">아이패드·아이폰은 설치 버튼 대신 <b>홈 화면에 추가</b>로 설치해요.</p>
+    <ol class="isteps">
+      <li><div>주소창 오른쪽의 <b>공유 버튼</b> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 7 5-4 5 4"/><path d="M6 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1"/></svg></span> 을 눌러요.<small>공유 버튼이 안 보이면 주소창 옆 <b>⋯</b> 버튼을 먼저 눌러요. 크롬이면 주소창 오른쪽 공유 버튼이에요.</small></div></li>
+      <li><div>메뉴를 아래로 내려 <b>홈 화면에 추가</b> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> 를 눌러요.<small>안 보이면 메뉴 맨 아래 <b>더 보기</b>나 <b>작업 편집</b>에서 찾을 수 있어요.</small></div></li>
+      <li><div>오른쪽 위 <b>추가</b>를 눌러요. 홈 화면에 찰칵단어 아이콘이 생겨요.<small>"웹 앱으로 열기"가 보이면 켜 둔 채로 추가해요.</small></div></li>
+    </ol>
+  </div>
+  <div id="instMac" hidden>
+    <ol class="isteps">
+      <li><div><b>맥 사파리:</b> 메뉴 막대 <b>파일 → Dock에 추가</b>를 누르고 <b>추가</b>를 눌러요.</div></li>
+      <li><div><b>크롬·엣지:</b> 주소창 오른쪽 설치 아이콘을 누르거나, 메뉴 <b>⋮ → 전송, 저장, 공유 → 앱 설치</b>를 눌러요.</div></li>
+      <li><div><b>안드로이드:</b> 크롬 메뉴 <b>⋮ → 홈 화면에 추가</b>를 눌러요.</div></li>
+    </ol>
+  </div>
+  <p class="note">설치하면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷 없이도 시험 볼 수 있어요. 설치한 앱은 브라우저와 저장 공간이 따로라서, 브라우저에서 만든 단어장은 백업 → 불러오기로 옮겨요.</p>
 </dialog>
 <dialog class="sheet" id="shareDlg" aria-labelledby="shT">
   <div class="sh-h"><h2 id="shT">결과 공유</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
@@ -559,7 +591,7 @@ let days=store.get('days',[]);
 const markDay=()=>{const t=isoDay();if(!days.includes(t)){days.push(t);if(days.length>400)days=days.slice(-400);store.set('days',days)}renderStreak()};
 const streakNow=()=>{const S=new Set(days);let o=S.has(isoDay())?0:-1;if(!S.has(isoDay(o)))return{n:0,today:false};let n=0;while(S.has(isoDay(o-n)))n++;return{n,today:o===0}};
 const renderStreak=()=>{const el=document.querySelector('#streak');if(!el)return;const s=streakNow();
-  el.innerHTML=!s.n?'':s.today?`🔥 <b>${s.n}일</b> 연속 공부`:`🔥 <b>${s.n}일</b> 연속 · 오늘도 이어 가요`};
+  el.innerHTML=!s.n?'':s.today?`🔥 <b>${s.n}일</b><span class="sx"> 연속 공부</span>`:`🔥 <b>${s.n}일</b><span class="sx"> 연속 · 오늘도 이어 가요</span>`};
 /* review = { 단어장id: { 소문자영어: {due, lv, t(바뀐 날), ok, p(바뀌기 전 상태), grad(다 외움)} } }
    틀리면 내일 → 맞히면 3일 뒤 → 또 맞히면 7일 뒤 → 또 맞히면 졸업 */
 const GAPS=[1,3,7];
@@ -1313,21 +1345,30 @@ if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||
   const ua=navigator.userAgent;const ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
   const HELP='이 브라우저에서는 설치 창이 안 떠요. <b>크롬</b>으로 열어 주소창 오른쪽의 설치 아이콘을 누르거나, <b>사파리</b>에서 파일 메뉴 → <b>Dock에 추가</b>를 눌러 주세요. 아이패드는 사파리 공유 버튼 → 홈 화면에 추가예요.';
+  let dp=null;
   const hide=()=>{box.hidden=true;store.set('a2hsOff',1)};
+  const openInst=()=>{$('#instIOS').hidden=!ios;$('#instMac').hidden=ios;$('#instDlg').showModal()};
+  $('#instOpen2').hidden=standalone;
+  $('#instOpen2').addEventListener('click',()=>{$('#dataDlg').close();openInst()});
   $('#a2hsX').addEventListener('click',hide);
-  window.addEventListener('appinstalled',hide);
-  if(!standalone&&!store.get('a2hsOff',0)&&!window.claude){
-    if(ios&&/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua)){txt.innerHTML='📲 사파리 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요. 한 번 열면 인터넷 없이도 시험 볼 수 있어요.';box.hidden=false}
+  window.addEventListener('appinstalled',()=>{hide();$('#instTop').hidden=true});
+  const off=standalone||!!store.get('a2hsOff',0)||!!window.claude;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(off)return;txt.textContent='📲 이 기기에 앱으로 설치하면 바로 열고, 인터넷 없이도 시험 볼 수 있어요.';goB.textContent='설치';delete goB.dataset.ios;goB.hidden=false;box.hidden=false});
+  if(!off){
+    if(ios){txt.innerHTML='📲 <b>공유 버튼 → 홈 화면에 추가</b>로 앱처럼 설치할 수 있어요.';goB.textContent='방법 보기';goB.hidden=false;goB.dataset.ios=1;box.hidden=false}
     else if(macSafari){txt.innerHTML='💻 사파리 메뉴 <b>파일 → Dock에 추가</b>를 누르면 맥에 앱으로 설치돼요.';box.hidden=false}
-    let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;txt.textContent='📲 이 기기에 앱으로 설치하면 바로 열고, 인터넷 없이도 시험 볼 수 있어요.';goB.hidden=false;box.hidden=false});
-    goB.addEventListener('click',async()=>{if(!dp){txt.innerHTML=HELP;goB.hidden=true;return}
+    goB.addEventListener('click',()=>doInstall())}
+  /* 위쪽 '설치' 버튼: 설치 전에는 항상 보여요 (안내를 닫아도 다시 찾을 수 있게) */
+  $('#instTop').hidden=standalone||!!window.claude;
+  $('#instTop').addEventListener('click',()=>doInstall());
+  async function doInstall(){if(ios||!dp){openInst();return}
       const ev=dp;dp=null;let done=false;
       /* 몇 초 안에 설치 창 응답이 없으면(설치를 못 하는 브라우저) 다른 방법을 알려 줘요 */
-      const t=setTimeout(()=>{if(!done){txt.innerHTML=HELP;goB.hidden=true}},4000);
+      const t=setTimeout(()=>{if(!done){txt.innerHTML=HELP;goB.hidden=true;openInst()}},4000);
       try{ev.prompt();const c=await ev.userChoice;done=true;clearTimeout(t);
         if(c&&c.outcome==='accepted')txt.textContent='설치하고 있어요. 잠시 뒤 앱으로 열려요.';
         else{txt.textContent='설치를 취소했어요. 나중에 주소창 오른쪽 설치 아이콘으로도 설치할 수 있어요.';goB.hidden=true}}
-      catch(_){done=true;clearTimeout(t);txt.innerHTML=HELP;goB.hidden=true}})}}
+      catch(_){done=true;clearTimeout(t);txt.innerHTML=HELP;goB.hidden=true}}}
 useP.then(s=>{sample=s;if(!s)$('#upmsg').innerHTML='<span class="warn">이 화면에서는 AI 기능(사진 읽기·한글 뜻 의미 비교·백지테스트 채점)을 쓸 수 없어요. 단어 직접 입력과 영어 단어 채점은 돼요.</span>'}).catch(()=>{});
 }
 </script>
