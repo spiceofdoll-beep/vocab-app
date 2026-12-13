@@ -700,7 +700,7 @@ const parseLines=t=>t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
 
 /* ---------- 사진 → 단어 ---------- */
 const shrink=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
-  img.onload=()=>{const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+  img.onload=()=>{const k=Math.min(1,1568/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('변환 실패')),'image/jpeg',.86)};
   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('사진을 열 수 없어요'))};img.src=url});
@@ -708,9 +708,15 @@ const shrink=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);c
 const EXTRACT=`이 사진은 한국 중학생의 영어 단어 시험 범위야. 사진에 보이는 영어 단어(숙어 포함)와 한글 뜻을 사진에 나온 순서대로 빠짐없이 뽑아 줘.
 - 번호, 발음기호, 품사 표시(n. v. 명 동 등), 예문은 빼.
 - 뜻이 여러 개면 쉼표로 이어서 그대로 적어.
-- 사진에 한글 뜻이 없는 단어는 중학생 수준의 대표 뜻을 네가 채우고 "guess": true 로 표시해.
+- 사진에 한글 뜻이 없는 단어는 중학생 수준의 대표 뜻을 네가 채우고 세 번째 칸에 1을 넣어.
 - 영어 단어가 아닌 제목·설명 글은 넣지 마.
-JSON만 답해: {"words":[{"en":"borrow","ko":"빌리다","guess":false}]}`;
+짧게, JSON만 답해(설명 없이): {"w":[["borrow","빌리다"],["solve","해결하다, 풀다"],["take care of","~을 돌보다",1]]}`;
+/* 짧은 형식 [["en","ko",1]]과 예전 형식 {"words":[{en,ko,guess}]} 둘 다 읽어요 */
+const readWords=r=>{const a=Array.isArray(r)?r:(r&&(r.w||r.words))||[];
+  return a.map(x=>Array.isArray(x)?{en:x[0],ko:x[1],guess:!!x[2]}:x).filter(w=>w&&w.en).map(w=>({en:String(w.en).trim(),ko:String(w.ko||'').trim(),guess:!!w.guess}))};
+/* 여러 일을 동시에 n개씩 돌려요 (순서는 그대로) */
+const pool=async(items,n,fn)=>{const out=new Array(items.length);let next=0;
+  await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;try{out[i]={ok:true,v:await fn(items[i],i)}}catch(e){out[i]={ok:false,e}}}}));return out};
 
 const errMsg=e=>e&&e.code==='daily_limit'?(e.scope==='total'?'오늘은 찰칵단어 전체 AI 사용량이 다 찼어요. 내일 다시 쓸 수 있어요.':`오늘 AI를 다 썼어요(하루 ${e.limit||''}번). 내일 다시 쓸 수 있어요.`):e&&e.code==='rate_limited'?'잠깐 요청이 많았어요. 1분쯤 뒤에 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용 허락이 필요해요. 다시 눌러서 허용해 주세요.':'문제가 생겼어요: '+((e&&e.message)||'알 수 없는 오류');
 
@@ -718,16 +724,13 @@ const onFiles=async files=>{
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
   if(!files.length)return;
   if(!sample){$('#upmsg').innerHTML='<span class="warn">이 화면에서는 사진 읽기를 쓸 수 없어요. 아래 "직접 입력하기"를 써 주세요.</span>';return}
-  let got=[];
-  try{
-    for(let i=0;i<files.length;i++){
-      busy(`사진 ${i+1}/${files.length}에서 단어 찾는 중…`);
-      const blob=await shrink(files[i]);
-      const r=await sample.json(EXTRACT,{images:[blob],modelTier:'default'});
-      const arr=Array.isArray(r)?r:(r&&r.words)||[];
-      got=got.concat(arr.filter(w=>w&&w.en).map(w=>({en:String(w.en).trim(),ko:String(w.ko||'').trim(),guess:!!w.guess})));
-    }
-  }catch(e){busy();$('#upmsg').innerHTML='<span class="warn">'+esc(errMsg(e))+'</span>';if(!got.length)return}
+  let got=[],done=0;
+  busy(files.length>1?`사진 ${files.length}장에서 단어 찾는 중…`:'사진에서 단어 찾는 중…');
+  const rs=await pool(files,3,async f=>{const r=await sample.json(EXTRACT,{images:[await shrink(f)],modelTier:'default'});done++;
+    if(files.length>1)busy(`사진 ${files.length}장에서 단어 찾는 중… (${done}장 끝)`);return readWords(r)});
+  rs.forEach(x=>{if(x.ok)got=got.concat(x.v)});
+  const bad=rs.find(x=>!x.ok);
+  if(bad){busy();$('#upmsg').innerHTML='<span class="warn">'+esc(errMsg(bad.e))+'</span>';if(!got.length)return}
   busy();
   if(!got.length){$('#upmsg').innerHTML='<span class="warn">사진에서 단어를 못 찾았어요. 좀 더 가까이, 밝게 찍어 볼까요?</span>';return}
   const seen=new Set();const dedup=l=>l.filter(w=>{const k=w.en.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
@@ -847,12 +850,15 @@ const gradeList=async list=>{
     q.res=null;todo.push({q})}
   if(todo.length){
     let lim=4;try{if(sample.limits){const L=await sample.limits();const m=typeof L.images==='number'?L.images:(L.maxImages||L.images_per_call);if(typeof m==='number'&&m>0)lim=Math.min(4,m)}}catch(_){}
-    try{for(let i=0;i<todo.length;i+=lim){
-      const batch=todo.slice(i,i+lim);busy(`손글씨 읽는 중… (${Math.min(i+lim,todo.length)}/${todo.length})`);
+    const batches=[];for(let i=0;i<todo.length;i+=lim)batches.push(todo.slice(i,i+lim));let doneB=0;
+    busy(`손글씨 읽는 중… (${todo.length}문제)`);
+    const rb=await pool(batches,4,async batch=>{
       const images=[];for(let k=0;k<batch.length;k++)images.push(await toBlob(inkCanvas(batch[k].q.strokes,k+1)));
       const r=await sample.json(READ(batch),{images,modelTier:'complex'});
       const arr=(r&&r.answers)||(Array.isArray(r)?r:[]);
-      batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];o.read=m?String(m.text??'').trim():null})}
+      batch.forEach((o,k)=>{const m=arr.find(x=>+x.no===k+1)||arr[k];o.read=m?String(m.text??'').trim():null});
+      doneB++;busy(`손글씨 읽는 중… (${Math.min(doneB*lim,todo.length)}/${todo.length})`)});
+    try{const bad=rb.find(x=>!x.ok);if(bad)throw bad.e
     }catch(e){const noCode=/접속 코드가 있어야/.test(e&&e.message||'');todo.forEach(o=>{if(o.read===undefined)o.q.res={read:null,ok:null,note:noCode?'직접 채점: 내 글씨와 정답을 비교해서 동그라미/빗금을 눌러 주세요':e&&e.code==='daily_limit'?errMsg(e)+' 오늘은 내 글씨를 보고 직접 눌러 주세요.':'AI로 글씨를 못 읽었어요('+errMsg(e)+'). 내 글씨를 보고 직접 눌러 주세요'}})}
     for(const o of todo){const q=o.q,read=o.read;if(q.res)continue;
       if(!read||/^[?\s]+$/.test(read)){q.res={read:null,ok:null,note:'글씨를 알아보기 어려워요. 내 글씨를 보고 직접 눌러 주세요'};continue}
