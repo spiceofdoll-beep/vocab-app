@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>찰칵단어 · 단어장 찍으면 바로 시험</title>
-<meta name="description" content="단어장 사진 한 장으로 바로 단어시험. 손글씨로 쓰고 채점하고, 틀린 단어는 내일 다시.">
+<title>찰칵 · 단어장도 교과서도 찍으면 바로 시험</title>
+<meta name="description" content="단어장도 교과서도 사진 한 장으로 바로 시험. 손글씨로 쓰고 AI가 채점하고, 틀린 건 다시 풀어요.">
 <link rel="canonical" href="https://chalkak-kr.pages.dev/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="찰칵단어">
+<meta name="apple-mobile-web-app-title" content="찰칵">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 찰칵단어 디자인
+/* 찰칵 디자인
    IDEA: 사진 한 장 → 시험지. 선생님의 빨간 동그라미를 붓 터치 로고로.
    TONE: 깨끗한 흰 카드, 큰 제목, 알약 모양 버튼, 색은 브랜드 파랑 하나 + 채점 빨강
    TYPE: Pretendard */
@@ -45,15 +45,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overf
 
 /* 첫 화면 큰 제목 */
 .hero{display:none;text-align:center;padding:clamp(28px,7vw,64px) 0 clamp(22px,4vw,34px)}
-body[data-app=word][data-step="1"] .hero{display:block}
+body[data-app=word][data-step="1"] .hero,body[data-app=book][data-tbstep="1"] .hero{display:block}
 .hero h1{margin:0;font-size:clamp(32px,6.4vw,54px);line-height:1.18;font-weight:800;letter-spacing:-.045em}
 .rot{display:inline-grid;vertical-align:top}
 .rot span{grid-area:1/1;opacity:0;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:rot 10.5s infinite;padding-bottom:.08em}
 .rot span:nth-child(2){animation-delay:3.5s}.rot span:nth-child(3){animation-delay:7s}
 @keyframes rot{0%{opacity:0;transform:translateY(.35em)}4%,29%{opacity:1;transform:none}33%,100%{opacity:0;transform:translateY(-.35em)}}
 @media(prefers-reduced-motion:reduce){.rot span{animation:none}.rot span:first-child{opacity:1}}
-.newapp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 16px;border-radius:var(--pill);background:var(--paper);border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;max-width:100%;text-align:left}
-.newapp b{font-size:11px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:6px;padding:2px 6px;flex:none}
 .hero p{margin:16px auto 0;max-width:30em;color:var(--mute);font-size:clamp(15px,2.2vw,18px)}
 
 /* 메뉴 · 단계 */
@@ -343,24 +341,58 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
 .brand,.pillbtn{white-space:nowrap}.top{min-width:0}
 @media(max-width:430px){#appShare span{display:none}#appShare{padding:0 11px}.top{gap:8px}.topr{gap:6px}.brand{font-size:19px;gap:7px}.brand svg{width:30px;height:30px}.streak{padding:7px 10px}.pillbtn{padding:0 11px}}
 @media(max-width:430px){.streak .sx{display:none}.streak{padding:7px 11px}.brand span{font-size:19px}}
+
+/* 교과서 */
+#bookApp h3{font-size:17px;margin:20px 0 8px;font-weight:750;letter-spacing:-.02em}
+#tb_subjSeg button{min-width:72px}
+.keybox{background:var(--soft);border-radius:18px;padding:6px 18px 10px;margin-top:6px}
+.keybox ol{margin:0;padding-left:1.3em}.keybox li{margin:6px 0;line-height:1.55}
+.typeseg button .c{font-size:13px;color:inherit;opacity:.7;margin-left:2px}
+#tb_hist{margin-top:14px}
+.qtag{display:inline-block;font:700 13px var(--f);color:var(--brand2);background:color-mix(in srgb,var(--brand2) 12%,transparent);border-radius:var(--pill);padding:3px 10px;margin-left:6px}
+.qtext{font-size:clamp(21px,3.4vw,28px);font-weight:700;line-height:1.5;letter-spacing:-.025em;margin:4px 0 16px;word-break:keep-all;overflow-wrap:anywhere}
+.qtext.sm{font-size:clamp(19px,3vw,24px)}
+.gap{display:inline-block;min-width:4.2em;border-bottom:3px solid var(--brand);color:var(--brand);text-align:center;margin:0 .15em;line-height:1.2}
+.fill{color:var(--brand);font-weight:750;background:var(--brandsoft);border-radius:6px;padding:0 4px}
+.wpad.tall{height:clamp(320px,50vh,540px);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 62px,#ece6d6 62px,#ece6d6 63.5px)}
+.oxrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oxb{min-height:120px;font-size:22px;font-weight:750;border-radius:22px;flex-direction:column;gap:2px}
+.oxb .big{font-size:54px;line-height:1;font-weight:800}
+.oxb.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ordlist{display:grid;gap:8px}
+.ordb{justify-content:flex-start;text-align:left;min-height:58px;padding:10px 16px;border-radius:16px;font-weight:550;line-height:1.45;word-break:keep-all}
+.ordb .num{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:1.5px dashed var(--rule);font-weight:800;font-size:15px;color:var(--mute)}
+.ordb.on{border-color:var(--brand);background:var(--brandsoft)}.ordb.on .num{border:0;background:var(--brand);color:#fff}
+#tb_res .tg{font:700 12px var(--f);color:var(--brand2);margin-right:6px;padding:0;background:none}
+#tb_res .pts{list-style:none;padding:0;margin:6px 0}#tb_res .pts li{display:block;border:0;padding:2px 0 2px 1.5em;position:relative;font-size:15px}
+#tb_res .pts li::before{content:"·";position:absolute;left:.4em;color:var(--mute)}
+#tb_res .pts li.y::before{content:"✓";color:var(--ok);left:0;font-weight:800}#tb_res .pts li.n::before{content:"✗";color:var(--red);left:0;font-weight:800}
+#tb_res .olist{margin:6px 0;padding-left:1.4em;font-size:15px}#tb_res .olist li{display:list-item;border:0;padding:1px 0}
+#tb_res .model{font-size:15px;background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:6px}
+#tb_res .tip{font-size:14px;color:var(--brand);margin-top:4px}
+#tb_res .part{font:700 14px var(--f);color:var(--red)}
+.res .ink.tall{max-width:min(420px,100%);max-height:220px}
+.blankcta{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.blankcta>div{display:grid;gap:2px}.blankcta button{flex:none}
+.tg.t{background:color-mix(in srgb,var(--brand2) 14%,transparent);color:var(--brand2)}
+@media(max-width:430px){.oxb{min-height:100px}.blankcta{flex-wrap:wrap}}
 </style>
 </head>
-<body data-app="word" data-step="1">
+<body data-app="word" data-step="1" data-tbstep="1">
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="./" aria-label="찰칵단어 처음 화면"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3466f6"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><path d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/><g stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"><path d="M49.5 5.5l-1.8 5.2"/><path d="M57.5 10.5l-4.8 3"/><path d="M59 19.5h-5.4"/></g></svg><span>찰칵단어</span></a>
+  <a class="brand" href="./" aria-label="찰칵 처음 화면"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3466f6"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><path d="M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 22 13 37 15" fill="none" stroke="url(#lg)" stroke-width="7.5" stroke-linecap="round"/><g stroke="#ff7a45" stroke-width="3.6" stroke-linecap="round"><path d="M49.5 5.5l-1.8 5.2"/><path d="M57.5 10.5l-4.8 3"/><path d="M59 19.5h-5.4"/></g></svg><span>찰칵</span></a>
   <div class="topr"><div class="streak" id="streak" aria-live="polite"></div><button class="pillbtn" id="instTop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>설치</button><button class="pillbtn" id="appShare" aria-label="앱 공유하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/></svg><span>공유</span></button><button class="iconbtn" id="dataBtn" aria-label="백업과 내 데이터" title="백업과 내 데이터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg></button></div>
 </header>
 <div class="a2hs" id="moved" hidden style="border-color:var(--brand)"><span>📦 주소가 바뀌었어요. 이제 <b>chalkak-kr.pages.dev</b>에서 써 주세요.<span id="movedData"> 여기서 만든 단어장은 오른쪽 위 백업 버튼으로 저장한 뒤 새 주소에서 불러오면 그대로 이어져요.</span></span><a class="btn main" href="https://chalkak-kr.pages.dev/" style="min-height:38px;padding:0 14px;font-size:14px;text-decoration:none">새 주소로 가기</a></div>
 <div class="a2hs" id="a2hs" hidden><span id="a2hsTxt"></span><button class="main" id="a2hsGo" hidden>설치</button><button class="ghost" id="a2hsX" aria-label="안내 닫기">닫기</button></div>
 <div class="hero">
-  <h1>단어장을 찍으면,<br><span class="rot"><span>바로 시험지가 돼요</span><span>손글씨로 채점해요</span><span>틀린 건 내일 다시</span></span></h1>
-  <p>사진 한 장이면 단어시험 준비 끝. 쓰고, 채점하고, 틀린 단어만 다시 외워요.</p>
-  <a class="newapp" href="textbook/"><b>NEW</b> 찰칵교과서: 사회·역사·과학·영어 교과서를 찍으면 시험 문제가 돼요 →</a>
+  <h1>단어장도 교과서도,<br><span class="rot"><span>찍으면 바로 시험지</span><span>손글씨로 채점해요</span><span>틀린 건 다시 풀어요</span></span></h1>
+  <p>사진 한 장이면 시험 준비 끝. 영어 단어부터 사회·역사·과학·영어 교과서까지.</p>
 </div>
 <nav class="apptabs" aria-label="메뉴">
-  <button data-app="word" class="on">단어시험</button>
-  <button data-app="blank">백지테스트</button>
+  <button data-app="word" class="on">단어</button>
+  <button data-app="book">교과서</button>
   <button data-app="wrong">오답노트</button>
 </nav>
 <div class="app on" id="wordApp">
@@ -452,6 +484,7 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
 
 <div class="app" id="blankApp">
 <section class="bv on" id="bl"><div class="card">
+  <button class="clrlink" id="bBackBook" style="margin:-10px 0 4px -6px">← 교과서로</button>
   <h2>칠판 필기 백지테스트</h2>
   <p class="sub">학원 칠판 필기 사진을 원본으로 등록하고, 안 보고 똑같이 써서 채점받아요.</p>
   <button class="red" id="bNew" style="width:100%">+ 새 필기 등록하기</button>
@@ -519,9 +552,65 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
 </div></section>
 </div>
 
+<div class="app" id="bookApp">
+<nav class="steps" aria-label="단계">
+  <button data-go="1" class="on"><span class="n">1</span>교과서 찍기</button>
+  <button data-go="2"><span class="n">2</span>단원 정리</button>
+  <button data-go="3" disabled><span class="n">3</span>문제 풀기</button>
+  <button data-go="4" disabled><span class="n">4</span>채점 결과</button>
+</nav>
+
+<section id="tb_s1" class="on"><div class="card">
+  <h2>교과서 찍기</h2>
+  <p class="sub">과목을 고르고 교과서 쪽을 찍어요. 한 번에 4쪽까지 같이 올릴 수 있어요.</p>
+  <div class="seg" id="tb_subjSeg" role="group" aria-label="과목"></div>
+  <label class="drop" style="margin-top:16px">
+    <span class="cam"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span>
+    <b>교과서 사진 찍기</b><span class="note" style="margin:0">카메라로 찍거나 앨범에서 골라요 · 4쪽까지</span>
+    <input type="file" id="tb_file" accept="image/*" multiple>
+  </label>
+  <input id="tb_setName" class="field" style="margin-top:12px" placeholder="단원 이름 (비워 두면 AI가 붙여요)" aria-label="단원 이름">
+  <p class="toast" id="tb_upmsg" aria-live="polite"></p>
+  <details><summary>사진 대신 글로 넣기</summary>
+    <textarea id="tb_paste" placeholder="교과서 본문이나 정리 노트를 붙여 넣어요"></textarea>
+    <button class="main" id="tb_pasteBtn">이 글로 문제 만들기</button>
+  </details>
+  <div class="blankcta"><div><b>필기를 통째로 외워야 하나요?</b><span class="note" style="margin:0">칠판·노트 필기를 보고 백지에 똑같이 써 보는 백지테스트</span></div><button class="ghost" id="tb_toBlank">백지테스트</button></div>
+  <p class="note" id="tb_aiLeft"></p>
+</div></section>
+
+<section id="tb_s2"><div class="card">
+  <div class="setbar"><select id="tb_setSel" aria-label="단원 고르기"></select><button class="ghost" id="tb_delSet">삭제</button></div>
+  <h2 id="tb_setTitle"></h2>
+  <p class="sub" id="tb_setMeta" style="margin:0"></p>
+  <h3>핵심 정리 <span class="note" style="font-weight:400;margin:0">· 풀기 전에 한 번 훑어봐요</span></h3>
+  <div class="keybox"><ol id="tb_keyList"></ol></div>
+  <h3>문제 종류</h3>
+  <div class="seg typeseg" id="tb_typeSeg" role="group" aria-label="문제 종류"></div>
+  <label class="chk"><input type="checkbox" id="tb_shuf"> 순서 섞기</label>
+  <div class="row" style="margin-top:14px"><button class="red" id="tb_start">문제 풀기 시작</button><button class="ghost" id="tb_wrongOnly">자주 틀린 문제만</button></div>
+  <div class="hist" id="tb_hist"></div>
+</div></section>
+
+<section id="tb_s3"><div class="card">
+  <div class="qtop"><span><span class="qno" id="tb_qno"></span><span class="qtag" id="tb_qtag"></span></span><button class="ghost" id="tb_toGrade" style="min-height:40px">채점하기</button></div>
+  <div class="qhint" id="tb_qhint"></div>
+  <div id="tb_qbody"></div>
+  <div class="padbar" id="tb_padbar"><span class="note" id="tb_qPenNote" style="margin:0"></span><button class="clrlink" data-touchtg hidden>🖐 손가락으로도 쓰기: 끔</button><span style="flex:1"></span><button class="clrlink" id="tb_undo">한 획 지우기</button><button class="clrlink" id="tb_clr">지우고 다시 쓰기</button></div>
+  <div class="nav"><button id="tb_prev">← 이전</button><button class="main" id="tb_next">다음 →</button></div>
+  <div class="dots" id="tb_dots"></div>
+</div></section>
+
+<section id="tb_s4"><div class="card">
+  <div class="score"><div class="big" id="tb_big"></div><div><p id="tb_scoreTxt" style="font-weight:700;font-size:18px"></p><p class="note" style="margin:4px 0 0">채점이 틀렸으면 동그라미나 빗금을 눌러 바꿀 수 있어요.</p></div></div>
+  <div class="row"><button class="red" id="tb_retryWrong">틀린 것만 다시 풀기</button><button id="tb_retryAll">처음부터 다시</button><button class="ghost" id="tb_backSet">단원 정리로</button></div>
+  <ul class="res" id="tb_res"></ul>
+</div></section>
+</div>
+
 <div class="app" id="wrongApp"><div class="card">
   <h2>오답노트</h2>
-  <p class="sub">틀린 단어와 필기 줄이 여기에 모여요. 다시 맞히면 빠져요.</p>
+  <p class="sub">틀린 단어, 교과서 문제, 필기 줄이 여기에 모여요. 다시 맞히면 빠져요.</p>
   <div id="wrongBody"></div>
 </div></div>
 </div>
@@ -545,7 +634,7 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
     <ol class="isteps">
       <li><div>주소창 오른쪽의 <b>공유 버튼</b> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 7 5-4 5 4"/><path d="M6 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-1"/></svg></span> 을 눌러요.<small>공유 버튼이 안 보이면 주소창 옆 <b>⋯</b> 버튼을 먼저 눌러요. 크롬이면 주소창 오른쪽 공유 버튼이에요.</small></div></li>
       <li><div>메뉴를 아래로 내려 <b>홈 화면에 추가</b> <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> 를 눌러요.<small>안 보이면 메뉴 맨 아래 <b>더 보기</b>나 <b>작업 편집</b>에서 찾을 수 있어요.</small></div></li>
-      <li><div>오른쪽 위 <b>추가</b>를 눌러요. 홈 화면에 찰칵단어 아이콘이 생겨요.<small>"웹 앱으로 열기"가 보이면 켜 둔 채로 추가해요.</small></div></li>
+      <li><div>오른쪽 위 <b>추가</b>를 눌러요. 홈 화면에 찰칵 아이콘이 생겨요.<small>"웹 앱으로 열기"가 보이면 켜 둔 채로 추가해요.</small></div></li>
     </ol>
   </div>
   <div id="instMac" hidden>
@@ -558,10 +647,10 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
   <p class="note">설치하면 주소창 없이 앱처럼 열리고, 한 번 연 뒤에는 인터넷 없이도 시험 볼 수 있어요. 설치한 앱은 브라우저와 저장 공간이 따로라서, 브라우저에서 만든 단어장은 백업 → 불러오기로 옮겨요.</p>
 </dialog>
 <dialog class="sheet" id="appDlg" aria-labelledby="apT">
-  <div class="sh-h"><h2 id="apT">찰칵단어 공유하기</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
+  <div class="sh-h"><h2 id="apT">찰칵 공유하기</h2><button class="iconbtn" data-close aria-label="닫기">✕</button></div>
   <p class="sub" style="margin:0 0 14px">옆에 있으면 휴대폰 카메라로 QR을 찍게 하고, 멀리 있으면 링크를 보내요.</p>
-  <div class="qrbox"><svg class="qr" viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="찰칵단어 주소 QR 코드"><rect width="33" height="33" fill="#fff"/><path fill="#111" d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM11,2H12V3H11zM12,2H13V3H12zM13,2H14V3H13zM14,2H15V3H14zM16,2H17V3H16zM20,2H21V3H20zM21,2H22V3H21zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM27,2H28V3H27zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM2,3H3V4H2zM8,3H9V4H8zM10,3H11V4H10zM13,3H14V4H13zM14,3H15V4H14zM15,3H16V4H15zM19,3H20V4H19zM20,3H21V4H20zM21,3H22V4H21zM22,3H23V4H22zM24,3H25V4H24zM30,3H31V4H30zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM11,4H12V5H11zM14,4H15V5H14zM17,4H18V5H17zM21,4H22V5H21zM24,4H25V5H24zM26,4H27V5H26zM27,4H28V5H27zM28,4H29V5H28zM30,4H31V5H30zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM13,5H14V6H13zM14,5H15V6H14zM15,5H16V6H15zM18,5H19V6H18zM20,5H21V6H20zM21,5H22V6H21zM24,5H25V6H24zM26,5H27V6H26zM27,5H28V6H27zM28,5H29V6H28zM30,5H31V6H30zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM15,6H16V7H15zM18,6H19V7H18zM21,6H22V7H21zM24,6H25V7H24zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM30,6H31V7H30zM2,7H3V8H2zM8,7H9V8H8zM11,7H12V8H11zM12,7H13V8H12zM13,7H14V8H13zM14,7H15V8H14zM16,7H17V8H16zM17,7H18V8H17zM18,7H19V8H18zM21,7H22V8H21zM22,7H23V8H22zM24,7H25V8H24zM30,7H31V8H30zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM25,8H26V9H25zM26,8H27V9H26zM27,8H28V9H27zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM17,9H18V10H17zM19,9H20V10H19zM20,9H21V10H20zM21,9H22V10H21zM2,10H3V11H2zM4,10H5V11H4zM6,10H7V11H6zM8,10H9V11H8zM11,10H12V11H11zM12,10H13V11H12zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM22,10H23V11H22zM26,10H27V11H26zM29,10H30V11H29zM4,11H5V12H4zM6,11H7V12H6zM9,11H10V12H9zM10,11H11V12H10zM11,11H12V12H11zM13,11H14V12H13zM14,11H15V12H14zM15,11H16V12H15zM17,11H18V12H17zM18,11H19V12H18zM22,11H23V12H22zM23,11H24V12H23zM24,11H25V12H24zM27,11H28V12H27zM30,11H31V12H30zM3,12H4V13H3zM7,12H8V13H7zM8,12H9V13H8zM10,12H11V13H10zM14,12H15V13H14zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM22,12H23V13H22zM26,12H27V13H26zM28,12H29V13H28zM29,12H30V13H29zM30,12H31V13H30zM2,13H3V14H2zM3,13H4V14H3zM5,13H6V14H5zM7,13H8V14H7zM9,13H10V14H9zM11,13H12V14H11zM13,13H14V14H13zM15,13H16V14H15zM16,13H17V14H16zM18,13H19V14H18zM19,13H20V14H19zM21,13H22V14H21zM24,13H25V14H24zM26,13H27V14H26zM29,13H30V14H29zM4,14H5V15H4zM8,14H9V15H8zM10,14H11V15H10zM11,14H12V15H11zM12,14H13V15H12zM13,14H14V15H13zM16,14H17V15H16zM17,14H18V15H17zM19,14H20V15H19zM23,14H24V15H23zM24,14H25V15H24zM27,14H28V15H27zM29,14H30V15H29zM30,14H31V15H30zM2,15H3V16H2zM3,15H4V16H3zM5,15H6V16H5zM7,15H8V16H7zM9,15H10V16H9zM14,15H15V16H14zM16,15H17V16H16zM17,15H18V16H17zM19,15H20V16H19zM22,15H23V16H22zM23,15H24V16H23zM24,15H25V16H24zM27,15H28V16H27zM30,15H31V16H30zM2,16H3V17H2zM7,16H8V17H7zM8,16H9V17H8zM11,16H12V17H11zM12,16H13V17H12zM15,16H16V17H15zM22,16H23V17H22zM24,16H25V17H24zM25,16H26V17H25zM26,16H27V17H26zM27,16H28V17H27zM29,16H30V17H29zM30,16H31V17H30zM2,17H3V18H2zM5,17H6V18H5zM9,17H10V18H9zM11,17H12V18H11zM13,17H14V18H13zM14,17H15V18H14zM17,17H18V18H17zM19,17H20V18H19zM22,17H23V18H22zM25,17H26V18H25zM27,17H28V18H27zM29,17H30V18H29zM3,18H4V19H3zM5,18H6V19H5zM6,18H7V19H6zM8,18H9V19H8zM11,18H12V19H11zM12,18H13V19H12zM13,18H14V19H13zM18,18H19V19H18zM19,18H20V19H19zM21,18H22V19H21zM22,18H23V19H22zM23,18H24V19H23zM24,18H25V19H24zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM3,19H4V20H3zM5,19H6V20H5zM7,19H8V20H7zM9,19H10V20H9zM11,19H12V20H11zM12,19H13V20H12zM13,19H14V20H13zM14,19H15V20H14zM15,19H16V20H15zM17,19H18V20H17zM18,19H19V20H18zM19,19H20V20H19zM23,19H24V20H23zM24,19H25V20H24zM27,19H28V20H27zM28,19H29V20H28zM30,19H31V20H30zM2,20H3V21H2zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM12,20H13V21H12zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM22,20H23V21H22zM26,20H27V21H26zM29,20H30V21H29zM30,20H31V21H30zM3,21H4V22H3zM4,21H5V22H4zM5,21H6V22H5zM9,21H10V22H9zM12,21H13V22H12zM14,21H15V22H14zM15,21H16V22H15zM16,21H17V22H16zM18,21H19V22H18zM19,21H20V22H19zM20,21H21V22H20zM24,21H25V22H24zM25,21H26V22H25zM26,21H27V22H26zM27,21H28V22H27zM29,21H30V22H29zM2,22H3V23H2zM8,22H9V23H8zM9,22H10V23H9zM13,22H14V23H13zM14,22H15V23H14zM16,22H17V23H16zM17,22H18V23H17zM19,22H20V23H19zM22,22H23V23H22zM23,22H24V23H23zM24,22H25V23H24zM25,22H26V23H25zM26,22H27V23H26zM10,23H11V24H10zM12,23H13V24H12zM14,23H15V24H14zM16,23H17V24H16zM17,23H18V24H17zM19,23H20V24H19zM20,23H21V24H20zM22,23H23V24H22zM26,23H27V24H26zM28,23H29V24H28zM29,23H30V24H29zM30,23H31V24H30zM2,24H3V25H2zM3,24H4V25H3zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM12,24H13V25H12zM15,24H16V25H15zM19,24H20V25H19zM21,24H22V25H21zM22,24H23V25H22zM24,24H25V25H24zM26,24H27V25H26zM27,24H28V25H27zM29,24H30V25H29zM30,24H31V25H30zM2,25H3V26H2zM8,25H9V26H8zM11,25H12V26H11zM12,25H13V26H12zM14,25H15V26H14zM17,25H18V26H17zM19,25H20V26H19zM22,25H23V26H22zM26,25H27V26H26zM27,25H28V26H27zM2,26H3V27H2zM4,26H5V27H4zM5,26H6V27H5zM6,26H7V27H6zM8,26H9V27H8zM10,26H11V27H10zM11,26H12V27H11zM12,26H13V27H12zM13,26H14V27H13zM14,26H15V27H14zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM22,26H23V27H22zM23,26H24V27H23zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM29,26H30V27H29zM2,27H3V28H2zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM8,27H9V28H8zM11,27H12V28H11zM13,27H14V28H13zM17,27H18V28H17zM18,27H19V28H18zM22,27H23V28H22zM23,27H24V28H23zM25,27H26V28H25zM26,27H27V28H26zM28,27H29V28H28zM2,28H3V29H2zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM8,28H9V29H8zM10,28H11V29H10zM11,28H12V29H11zM12,28H13V29H12zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM25,28H26V29H25zM26,28H27V29H26zM27,28H28V29H27zM30,28H31V29H30zM2,29H3V30H2zM8,29H9V30H8zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM16,29H17V30H16zM18,29H19V30H18zM19,29H20V30H19zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM24,29H25V30H24zM26,29H27V30H26zM29,29H30V30H29zM2,30H3V31H2zM3,30H4V31H3zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM7,30H8V31H7zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM12,30H13V31H12zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM16,30H17V31H16zM17,30H18V31H17zM18,30H19V31H18zM20,30H21V31H20zM21,30H22V31H21zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM29,30H30V31H29zM30,30H31V31H30z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div>
-  <div class="linkrow"><input class="field" id="appLink" value="https://chalkak-kr.pages.dev" readonly aria-label="찰칵단어 주소"><button id="appCopy">복사</button></div>
+  <div class="qrbox"><svg class="qr" viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="찰칵 주소 QR 코드"><rect width="33" height="33" fill="#fff"/><path fill="#111" d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM11,2H12V3H11zM12,2H13V3H12zM13,2H14V3H13zM14,2H15V3H14zM16,2H17V3H16zM20,2H21V3H20zM21,2H22V3H21zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM27,2H28V3H27zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM2,3H3V4H2zM8,3H9V4H8zM10,3H11V4H10zM13,3H14V4H13zM14,3H15V4H14zM15,3H16V4H15zM19,3H20V4H19zM20,3H21V4H20zM21,3H22V4H21zM22,3H23V4H22zM24,3H25V4H24zM30,3H31V4H30zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM11,4H12V5H11zM14,4H15V5H14zM17,4H18V5H17zM21,4H22V5H21zM24,4H25V5H24zM26,4H27V5H26zM27,4H28V5H27zM28,4H29V5H28zM30,4H31V5H30zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM13,5H14V6H13zM14,5H15V6H14zM15,5H16V6H15zM18,5H19V6H18zM20,5H21V6H20zM21,5H22V6H21zM24,5H25V6H24zM26,5H27V6H26zM27,5H28V6H27zM28,5H29V6H28zM30,5H31V6H30zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM15,6H16V7H15zM18,6H19V7H18zM21,6H22V7H21zM24,6H25V7H24zM26,6H27V7H26zM27,6H28V7H27zM28,6H29V7H28zM30,6H31V7H30zM2,7H3V8H2zM8,7H9V8H8zM11,7H12V8H11zM12,7H13V8H12zM13,7H14V8H13zM14,7H15V8H14zM16,7H17V8H16zM17,7H18V8H17zM18,7H19V8H18zM21,7H22V8H21zM22,7H23V8H22zM24,7H25V8H24zM30,7H31V8H30zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM25,8H26V9H25zM26,8H27V9H26zM27,8H28V9H27zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM17,9H18V10H17zM19,9H20V10H19zM20,9H21V10H20zM21,9H22V10H21zM2,10H3V11H2zM4,10H5V11H4zM6,10H7V11H6zM8,10H9V11H8zM11,10H12V11H11zM12,10H13V11H12zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM22,10H23V11H22zM26,10H27V11H26zM29,10H30V11H29zM4,11H5V12H4zM6,11H7V12H6zM9,11H10V12H9zM10,11H11V12H10zM11,11H12V12H11zM13,11H14V12H13zM14,11H15V12H14zM15,11H16V12H15zM17,11H18V12H17zM18,11H19V12H18zM22,11H23V12H22zM23,11H24V12H23zM24,11H25V12H24zM27,11H28V12H27zM30,11H31V12H30zM3,12H4V13H3zM7,12H8V13H7zM8,12H9V13H8zM10,12H11V13H10zM14,12H15V13H14zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM22,12H23V13H22zM26,12H27V13H26zM28,12H29V13H28zM29,12H30V13H29zM30,12H31V13H30zM2,13H3V14H2zM3,13H4V14H3zM5,13H6V14H5zM7,13H8V14H7zM9,13H10V14H9zM11,13H12V14H11zM13,13H14V14H13zM15,13H16V14H15zM16,13H17V14H16zM18,13H19V14H18zM19,13H20V14H19zM21,13H22V14H21zM24,13H25V14H24zM26,13H27V14H26zM29,13H30V14H29zM4,14H5V15H4zM8,14H9V15H8zM10,14H11V15H10zM11,14H12V15H11zM12,14H13V15H12zM13,14H14V15H13zM16,14H17V15H16zM17,14H18V15H17zM19,14H20V15H19zM23,14H24V15H23zM24,14H25V15H24zM27,14H28V15H27zM29,14H30V15H29zM30,14H31V15H30zM2,15H3V16H2zM3,15H4V16H3zM5,15H6V16H5zM7,15H8V16H7zM9,15H10V16H9zM14,15H15V16H14zM16,15H17V16H16zM17,15H18V16H17zM19,15H20V16H19zM22,15H23V16H22zM23,15H24V16H23zM24,15H25V16H24zM27,15H28V16H27zM30,15H31V16H30zM2,16H3V17H2zM7,16H8V17H7zM8,16H9V17H8zM11,16H12V17H11zM12,16H13V17H12zM15,16H16V17H15zM22,16H23V17H22zM24,16H25V17H24zM25,16H26V17H25zM26,16H27V17H26zM27,16H28V17H27zM29,16H30V17H29zM30,16H31V17H30zM2,17H3V18H2zM5,17H6V18H5zM9,17H10V18H9zM11,17H12V18H11zM13,17H14V18H13zM14,17H15V18H14zM17,17H18V18H17zM19,17H20V18H19zM22,17H23V18H22zM25,17H26V18H25zM27,17H28V18H27zM29,17H30V18H29zM3,18H4V19H3zM5,18H6V19H5zM6,18H7V19H6zM8,18H9V19H8zM11,18H12V19H11zM12,18H13V19H12zM13,18H14V19H13zM18,18H19V19H18zM19,18H20V19H19zM21,18H22V19H21zM22,18H23V19H22zM23,18H24V19H23zM24,18H25V19H24zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM3,19H4V20H3zM5,19H6V20H5zM7,19H8V20H7zM9,19H10V20H9zM11,19H12V20H11zM12,19H13V20H12zM13,19H14V20H13zM14,19H15V20H14zM15,19H16V20H15zM17,19H18V20H17zM18,19H19V20H18zM19,19H20V20H19zM23,19H24V20H23zM24,19H25V20H24zM27,19H28V20H27zM28,19H29V20H28zM30,19H31V20H30zM2,20H3V21H2zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM12,20H13V21H12zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM22,20H23V21H22zM26,20H27V21H26zM29,20H30V21H29zM30,20H31V21H30zM3,21H4V22H3zM4,21H5V22H4zM5,21H6V22H5zM9,21H10V22H9zM12,21H13V22H12zM14,21H15V22H14zM15,21H16V22H15zM16,21H17V22H16zM18,21H19V22H18zM19,21H20V22H19zM20,21H21V22H20zM24,21H25V22H24zM25,21H26V22H25zM26,21H27V22H26zM27,21H28V22H27zM29,21H30V22H29zM2,22H3V23H2zM8,22H9V23H8zM9,22H10V23H9zM13,22H14V23H13zM14,22H15V23H14zM16,22H17V23H16zM17,22H18V23H17zM19,22H20V23H19zM22,22H23V23H22zM23,22H24V23H23zM24,22H25V23H24zM25,22H26V23H25zM26,22H27V23H26zM10,23H11V24H10zM12,23H13V24H12zM14,23H15V24H14zM16,23H17V24H16zM17,23H18V24H17zM19,23H20V24H19zM20,23H21V24H20zM22,23H23V24H22zM26,23H27V24H26zM28,23H29V24H28zM29,23H30V24H29zM30,23H31V24H30zM2,24H3V25H2zM3,24H4V25H3zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM12,24H13V25H12zM15,24H16V25H15zM19,24H20V25H19zM21,24H22V25H21zM22,24H23V25H22zM24,24H25V25H24zM26,24H27V25H26zM27,24H28V25H27zM29,24H30V25H29zM30,24H31V25H30zM2,25H3V26H2zM8,25H9V26H8zM11,25H12V26H11zM12,25H13V26H12zM14,25H15V26H14zM17,25H18V26H17zM19,25H20V26H19zM22,25H23V26H22zM26,25H27V26H26zM27,25H28V26H27zM2,26H3V27H2zM4,26H5V27H4zM5,26H6V27H5zM6,26H7V27H6zM8,26H9V27H8zM10,26H11V27H10zM11,26H12V27H11zM12,26H13V27H12zM13,26H14V27H13zM14,26H15V27H14zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM22,26H23V27H22zM23,26H24V27H23zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM29,26H30V27H29zM2,27H3V28H2zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM8,27H9V28H8zM11,27H12V28H11zM13,27H14V28H13zM17,27H18V28H17zM18,27H19V28H18zM22,27H23V28H22zM23,27H24V28H23zM25,27H26V28H25zM26,27H27V28H26zM28,27H29V28H28zM2,28H3V29H2zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM8,28H9V29H8zM10,28H11V29H10zM11,28H12V29H11zM12,28H13V29H12zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM25,28H26V29H25zM26,28H27V29H26zM27,28H28V29H27zM30,28H31V29H30zM2,29H3V30H2zM8,29H9V30H8zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM16,29H17V30H16zM18,29H19V30H18zM19,29H20V30H19zM20,29H21V30H20zM21,29H22V30H21zM22,29H23V30H22zM24,29H25V30H24zM26,29H27V30H26zM29,29H30V30H29zM2,30H3V31H2zM3,30H4V31H3zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM7,30H8V31H7zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM12,30H13V31H12zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM16,30H17V31H16zM17,30H18V31H17zM18,30H19V31H18zM20,30H21V31H20zM21,30H22V31H21zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM29,30H30V31H29zM30,30H31V31H30z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div>
+  <div class="linkrow"><input class="field" id="appLink" value="https://chalkak-kr.pages.dev" readonly aria-label="찰칵 주소"><button id="appCopy">복사</button></div>
   <div class="stack" style="margin-top:10px"><button class="red" id="appSend" hidden>카톡·메시지로 보내기</button></div>
   <p class="toast" id="appMsg" aria-live="polite"></p>
   <p class="note">받은 사람은 사파리에서 열고 <b>공유 → 홈 화면에 추가</b>를 누르면 앱처럼 설치돼요. 단어장과 기록은 기기마다 따로라서 섞이지 않아요. 사진으로 단어 뽑기와 손글씨 자동 채점은 접속 코드가 있어야 해요. 코드가 없어도 직접 입력, 시험, 직접 채점은 다 돼요.</p>
@@ -649,9 +738,9 @@ const speak=t=>{
 const stat=en=>curSet().stats[en.toLowerCase()]||{w:0,c:0};
 const bump=(en,ok,d=1)=>{const st=curSet().stats;const k=en.toLowerCase();const o=st[k]||{w:0,c:0};if(ok)o.c=Math.max(0,o.c+d);else o.w=Math.max(0,o.w+d);st[k]=o;revTouch(en,ok,d);planMark(en,ok,d)};
 const go=n=>{step=n;document.body.dataset.step=n;if(canSpeak)try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(_){};document.querySelectorAll('#wordApp > section').forEach((s,i)=>s.classList.toggle('on',i+1===n));
-  document.querySelectorAll('.steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===n));
+  document.querySelectorAll('#wordApp .steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===n));
   if(n===2)renderWords();if(n===3)showQ();renderReview();window.scrollTo({top:0,behavior:'smooth'})};
-const enableSteps=()=>{const b=document.querySelectorAll('.steps button');b[2].disabled=!quiz.length;b[3].disabled=!quiz.some(q=>q.res)};
+const enableSteps=()=>{const b=document.querySelectorAll('#wordApp .steps button');b[2].disabled=!quiz.length;b[3].disabled=!quiz.some(q=>q.res)};
 
 /* ---------- 문항 수 ---------- */
 /* 반환: 0 = 전부, 양수 = 그 개수, false = 잘못된 값 */
@@ -721,7 +810,7 @@ const readWords=r=>{const a=Array.isArray(r)?r:(r&&(r.w||r.words))||[];
 const pool=async(items,n,fn)=>{const out=new Array(items.length);let next=0;
   await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;try{out[i]={ok:true,v:await fn(items[i],i)}}catch(e){out[i]={ok:false,e}}}}));return out};
 
-const errMsg=e=>e&&e.code==='daily_limit'?(e.scope==='total'?'오늘은 찰칵단어 전체 AI 사용량이 다 찼어요. 내일 다시 쓸 수 있어요.':`오늘 AI를 다 썼어요(하루 ${e.limit||''}번). 내일 다시 쓸 수 있어요.`):e&&e.code==='rate_limited'?'잠깐 요청이 많았어요. 1분쯤 뒤에 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용 허락이 필요해요. 다시 눌러서 허용해 주세요.':'문제가 생겼어요: '+((e&&e.message)||'알 수 없는 오류');
+const errMsg=e=>e&&e.code==='daily_limit'?(e.scope==='total'?'오늘은 찰칵 전체 AI 사용량이 다 찼어요. 내일 다시 쓸 수 있어요.':`오늘 AI를 다 썼어요(하루 ${e.limit||''}번). 내일 다시 쓸 수 있어요.`):e&&e.code==='rate_limited'?'잠깐 요청이 많았어요. 1분쯤 뒤에 다시 해 주세요.':e&&e.code==='not_granted'?'AI 사용 허락이 필요해요. 다시 눌러서 허용해 주세요.':'문제가 생겼어요: '+((e&&e.message)||'알 수 없는 오류');
 
 const onFiles=async files=>{
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
@@ -759,7 +848,7 @@ const makeQuiz=(list,opt={})=>{
 /* ---------- 펜 공통 (백지테스트 캔버스) ---------- */
 const INK='#1c2230';
 let allowTouch=false;
-const markPen=()=>{penSeen=true;['#bPenNote','#qPenNote'].forEach(k=>$(k).textContent='✏️ 펜 인식됨 · 손바닥은 무시해요');touchUI()};
+const markPen=()=>{penSeen=true;['#bPenNote','#qPenNote','#tb_qPenNote'].forEach(k=>$(k).textContent='✏️ 펜 인식됨 · 손바닥은 무시해요');touchUI()};
 const touchUI=()=>document.querySelectorAll('[data-touchtg]').forEach(b=>{b.hidden=!penSeen;b.textContent='🖐 손가락으로도 쓰기: '+(allowTouch?'켬':'끔')});
 
 /* ---------- 답 쓰는 칸: 손글씨를 글자로 바꾸지 않고 쓴 그대로 남겨요 (채점할 때 AI가 읽어요) ---------- */
@@ -923,7 +1012,7 @@ const renderRes=()=>{
 };
 
 /* ---------- 이벤트 ---------- */
-document.querySelector('.steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.go)});
+document.querySelector('#wordApp .steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.go)});
 $('#file').addEventListener('change',e=>onFiles(e.target.files));
 const drop=$('#drop');
 drop.addEventListener('dragover',e=>{e.preventDefault()});
@@ -984,12 +1073,13 @@ if(!canSpeak){$('#fSay').style.display='none';const lb=document.querySelector('#
 
 /* ================= 앱 탭 ================= */
 let appNow='word';
-const showApp=a=>{appNow=a;document.body.dataset.app=a;document.querySelectorAll('.apptabs button').forEach(b=>b.classList.toggle('on',b.dataset.app===a));
+const showApp=a=>{appNow=a;document.body.dataset.app=a;document.querySelectorAll('.apptabs button').forEach(b=>b.classList.toggle('on',b.dataset.app===(a==='blank'?'book':a)));
   document.querySelectorAll('.app').forEach(el=>el.classList.toggle('on',el.id===a+'App'));
   if(canSpeak)try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(_){}
   if(a==='blank'&&!document.querySelector('#blankApp .bv.on'))bgo('bl');
   if(a==='blank'&&$('#bl').classList.contains('on'))renderNotes();
   if(a==='blank'&&$('#bt').classList.contains('on'))requestAnimationFrame(bSize);
+  if(a==='book'&&tbApi)tbApi.show();
   if(a==='wrong')renderWrong();if(a==='word'&&step===2)renderWords();if(a==='word')renderReview();
   window.scrollTo({top:0,behavior:'smooth'})};
 document.querySelector('.apptabs').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)showApp(b.dataset.app)});
@@ -1046,6 +1136,7 @@ const openReg=id=>{regId=id||null;const n=id&&noteById(id);
   $('#brTitle').textContent=n?'필기 보기·수정':'새 필기 등록';$('#bName').value=n?n.name:'';$('#bText').value=n?n.text:'';$('#brMsg').textContent=n?'사진을 더 올리면 아래에 이어 붙어요.':'';
   $('#bPrev').innerHTML=renderOrigHTML(linesOf($('#bText').value));bgo('br')};
 $('#bNew').addEventListener('click',()=>openReg(null));
+$('#bBackBook').addEventListener('click',()=>showApp('book'));
 $('#bText').addEventListener('input',()=>{$('#bPrev').innerHTML=renderOrigHTML(linesOf($('#bText').value))});
 const ORIG=n=>`첨부한 이미지 ${n}장은 영어 학원 선생님의 칠판 필기 사진이야(순서대로 이어지는 내용). 칠판에 쓰인 내용을 빠짐없이 글자로 옮겨 적어.
 구조를 살려서 이 표시법으로 적어:
@@ -1238,8 +1329,10 @@ const renderWrong=()=>{const parts=[];
     parts.push(`<div class="ncard"><div><h3>${esc(st.name)}</h3><div class="meta">${ws.length}단어</div></div><div class="acts"><button class="red" data-ws="${esc(st.id)}">이 단어만 시험 보기</button></div></div>
     <ul class="wl" style="margin-top:0">${ws.map(w=>`<li><span class="tg w">단어</span><b>${esc(w.en)}</b> · ${esc(w.ko)} <span class="bad">${+st.stats[w.en.toLowerCase()].w}</span></li>`).join('')}</ul>`)});
   if(!any)parts.push('<p class="note">자주 틀린 단어가 아직 없어요.</p>');
+  if(tbApi)parts.push(tbApi.wrongHtml());
   $('#wrongBody').innerHTML=parts.join('')};
 $('#wrongBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tw&&tbApi){tbApi.startWrong(b.dataset.tw);return}
   if(b.dataset.wn){const n=noteById(b.dataset.wn);if(!n)return;const want=new Set(Object.keys(n.wrong||{}));const l=linesOf(n.text).filter(t=>want.has(norm(t)));
     const extra=Object.values(n.wrong).map(w=>w.t).filter(t=>!l.includes(t));startBlank(n.id,true,l.concat(extra))}
   if(b.dataset.ws){curId=b.dataset.ws;words=curSet().words;store.set('cur',curId);settings.wrongOnly=true;store.set('settings',settings);$('#cntIn').value='';$('#rFrom').value='';$('#rTo').value='';showApp('word');makeQuiz(words.filter(w=>w.en.trim()&&w.ko.trim()))}});
@@ -1265,27 +1358,27 @@ const canShareFile=f=>!!(navigator.canShare&&navigator.share&&(()=>{try{return n
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ================= 1. 백업 ================= */
-const bkKeys=()=>Object.keys(localStorage).filter(k=>k.startsWith('vq_')&&k!=='vq_a2hsOff');
+const bkKeys=()=>Object.keys(localStorage).filter(k=>(k.startsWith('vq_')||k.startsWith('ck_'))&&k!=='vq_a2hsOff');
 const bkFile=()=>{const data={};bkKeys().forEach(k=>data[k]=localStorage.getItem(k));
   const blob=new Blob([JSON.stringify({app:'chalkak',v:1,at:new Date().toISOString(),data})],{type:'application/json'});
-  return new File([blob],`찰칵단어-백업-${isoDay()}.json`,{type:'application/json'})};
+  return new File([blob],`찰칵-백업-${isoDay()}.json`,{type:'application/json'})};
 function bkDot(){const lb=store.get('lastBackup',null);const real=sets.some(x=>x.name!=='예시 단어장'&&x.words.length);
   $('#dataBtn').classList.toggle('dot',real&&days.length>=3&&(!lb||dayDiff(lb,isoDay())>=14))}
 function renderData(){const nw=sets.reduce((a,x)=>a+x.words.length,0);const lb=store.get('lastBackup',null);
-  $('#dataSum').innerHTML=`단어장 <b>${sets.length}개</b> · 단어 <b>${nw}개</b> · 공부한 날 <b>${days.length}일</b><br>마지막 백업: ${lb?md(lb)+(dayDiff(lb,isoDay())?` (${dayDiff(lb,isoDay())}일 전)`:' (오늘)'):'아직 없어요'}${aiLeftText()?'<br>'+aiLeftText():''}`;
+  $('#dataSum').innerHTML=`단어장 <b>${sets.length}개</b> · ${tbApi&&tbApi.counts().sets?`교과서 단원 <b>${tbApi.counts().sets}개</b> · `:''}단어 <b>${nw}개</b> · 공부한 날 <b>${days.length}일</b><br>마지막 백업: ${lb?md(lb)+(dayDiff(lb,isoDay())?` (${dayDiff(lb,isoDay())}일 전)`:' (오늘)'):'아직 없어요'}${aiLeftText()?'<br>'+aiLeftText():''}`;
   $('#bkShare').hidden=!canShareFile(bkFile())}
 const bkDone=()=>{store.set('lastBackup',isoDay());renderData();bkDot();$('#bkMsg').textContent='백업 파일을 만들었어요. 파일 앱이나 카톡 나에게 보내기에 보관해 두세요.'};
 $('#dataBtn').addEventListener('click',()=>{$('#bkMsg').textContent='';renderData();$('#dataDlg').showModal()});
 $('#bkSave').addEventListener('click',()=>{const f=bkFile();saveBlob(f,f.name);bkDone()});
-$('#bkShare').addEventListener('click',async()=>{const f=bkFile();try{await navigator.share({files:[f],title:'찰칵단어 백업'});bkDone()}catch(e){if(e&&e.name!=='AbortError')$('#bkMsg').textContent='보내기가 안 돼요. "백업 파일 저장"을 써 주세요.'}});
+$('#bkShare').addEventListener('click',async()=>{const f=bkFile();try{await navigator.share({files:[f],title:'찰칵 백업'});bkDone()}catch(e){if(e&&e.name!=='AbortError')$('#bkMsg').textContent='보내기가 안 돼요. "백업 파일 저장"을 써 주세요.'}});
 $('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());
-    if(!o||o.app!=='chalkak'||typeof o.data!=='object'||!Object.keys(o.data).every(k=>k.startsWith('vq_')))throw new Error('찰칵단어 백업 파일이 아니에요.');
+    if(!o||o.app!=='chalkak'||typeof o.data!=='object'||!Object.keys(o.data).every(k=>k.startsWith('vq_')||k.startsWith('ck_')))throw new Error('찰칵 백업 파일이 아니에요.');
     let ns=0;try{ns=JSON.parse(o.data.vq_sets||'[]').length}catch(_){}
     if(!confirm(`${o.at?md(o.at.slice(0,10))+'에 만든 ':''}백업이에요. 단어장 ${ns}개를 불러오면 지금 이 기기의 단어장과 기록은 백업 내용으로 바뀌어요. 계속할까요?`))return;
     bkKeys().forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));
     localStorage.setItem('vq_lastBackup',JSON.stringify(isoDay()));location.reload()}
-  catch(err){$('#bkMsg').innerHTML='<span class="warn">'+esc(err.message&&/[가-힣]/.test(err.message)?err.message:'파일을 읽지 못했어요. 찰칵단어 백업 파일인지 확인해 주세요.')+'</span>'}});
+  catch(err){$('#bkMsg').innerHTML='<span class="warn">'+esc(err.message&&/[가-힣]/.test(err.message)?err.message:'파일을 읽지 못했어요. 찰칵 백업 파일인지 확인해 주세요.')+'</span>'}});
 
 /* ================= 2. 시험 D-day 계획 ================= */
 /* st.plan = {exam:'YYYY-MM-DD', a, b(단어 번호 범위), start, done:{영어:1}, pick:{d, en:[...]}} */
@@ -1338,7 +1431,7 @@ const LOGO_D='M33 12c12 1 20 10 19 21-1 12-11 20-22 19C18 51 11 42 12 30 14 19 2
 const O_D='M30 6c13 1 21 11 20 23-1 13-12 21-24 20C13 48 5 38 7 25 9 14 18 7 33 9';
 async function makeShare(){
   const F='"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif';
-  try{await Promise.all(['800 60px','700 40px','500 30px'].map(w=>document.fonts.load(`${w} "Pretendard Variable"`,'찰칵단어 시험 0123')))}catch(_){}
+  try{await Promise.all(['800 60px','700 40px','500 30px'].map(w=>document.fonts.load(`${w} "Pretendard Variable"`,'찰칵 시험 0123')))}catch(_){}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const n=quiz.length,ok=okCount(),pct=n?Math.round(ok/n*100):0;const wrong=quiz.filter(q=>q.res&&q.res.ok!==true);
   const fit=(t,mw)=>{t=String(t);if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
@@ -1347,7 +1440,7 @@ async function makeShare(){
   x.save();x.translate(112,104);x.scale(1.1,1.1);const lg=x.createLinearGradient(0,0,64,64);lg.addColorStop(0,'#3466f6');lg.addColorStop(1,'#7b5cff');
   x.strokeStyle=lg;x.lineCap='round';x.lineWidth=7.5;x.stroke(new Path2D(LOGO_D));x.strokeStyle='#ff7a45';x.lineWidth=3.6;
   ['M49.5 5.5l-1.8 5.2','M57.5 10.5l-4.8 3','M59 19.5h-5.4'].forEach(d=>x.stroke(new Path2D(d)));x.restore();
-  x.textBaseline='middle';x.fillStyle='#111318';x.font=`800 44px ${F}`;x.fillText('찰칵단어',198,142);
+  x.textBaseline='middle';x.fillStyle='#111318';x.font=`800 44px ${F}`;x.fillText('찰칵',198,142);
   x.textAlign='right';x.fillStyle='#6b7280';x.font=`500 32px ${F}`;x.fillText(new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'}),W-116,142);
   x.textAlign='center';x.fillStyle='#111318';x.font=`700 44px ${F}`;x.fillText(fit(curSet().name+' 단어시험',820),W/2,262);
   x.textBaseline='alphabetic';x.font=`800 210px ${F}`;const bw=x.measureText(String(ok)).width;x.font=`700 92px ${F}`;const sm=` / ${n}`;const sw=x.measureText(sm).width;
@@ -1365,11 +1458,11 @@ async function makeShare(){
   else{const max=wrong.length>5?4:5;wrong.slice(0,max).forEach((q,i)=>{const y=1030+i*56;x.textAlign='left';x.fillStyle='#111318';x.font=`700 36px ${F}`;x.fillText(fit(q.en,400),116,y);
       x.fillStyle='#6b7280';x.font=`500 34px ${F}`;x.fillText(fit(q.ko,420),548,y)});
     if(wrong.length>5){x.textAlign='left';x.fillStyle='#9aa0aa';x.font=`500 32px ${F}`;x.fillText(`외 ${wrong.length-4}개`,116,1030+4*56)}}
-  x.textAlign='center';x.fillStyle='#9aa0aa';x.font=`500 28px ${F}`;x.fillText('단어장 찍으면 바로 시험 · 찰칵단어',W/2,H-104);
+  x.textAlign='center';x.fillStyle='#9aa0aa';x.font=`500 28px ${F}`;x.fillText('단어장 찍으면 바로 시험 · 찰칵',W/2,H-104);
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
 let shareFile=null;
 $('#shareRes').addEventListener('click',async()=>{if(!quiz.some(q=>q.res))return;busy('결과 이미지 만드는 중…');
-  try{const b=await makeShare();shareFile=new File([b],`찰칵단어-결과-${isoDay()}.png`,{type:'image/png'});
+  try{const b=await makeShare();shareFile=new File([b],`찰칵-결과-${isoDay()}.png`,{type:'image/png'});
     const im=$('#shareImg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);$('#shGo').hidden=!canShareFile(shareFile);busy();$('#shareDlg').showModal()}
   catch(e){busy();sndMsg('이미지를 만들지 못했어요')}});
 $('#shGo').addEventListener('click',async()=>{if(!shareFile)return;try{await navigator.share({files:[shareFile],title:'오늘 단어시험 결과'})}catch(_){}});
@@ -1391,7 +1484,7 @@ function buildPrint(){const st=curSet();const L=rangeWords();let n=parseInt($('#
   const V=v=>v?`<span class="v">${v}형</span>`:'';const keys=[];let h='';
   vers.forEach((v,i)=>{const qs=i===0?base:shuffle(base.slice());keys.push({v,qs});
     h+=`<div class="ps"><h1>${esc(st.name)} 단어시험${V(v)}</h1><div class="pm"><span>날짜<i></i></span><span>번호<i class="s"></i></span><span>이름<i></i></span><span>점수<i class="s"></i> / ${qs.length}</span></div><p class="pi">${inst}</p>
-    <ol>${qs.map((q,j)=>`<li><span class="no">${j+1}</span><span class="q">${esc(q.show==='en'?q.en:q.ko)}</span><span class="ln"></span></li>`).join('')}</ol><p class="pf">찰칵단어로 만든 시험지</p></div>`});
+    <ol>${qs.map((q,j)=>`<li><span class="no">${j+1}</span><span class="q">${esc(q.show==='en'?q.en:q.ko)}</span><span class="ln"></span></li>`).join('')}</ol><p class="pf">찰칵으로 만든 시험지</p></div>`});
   if($('#prKey').checked)keys.forEach(({v,qs})=>{h+=`<div class="ps"><h1>${esc(st.name)} 답지${V(v)}</h1><div class="pm"><span>${qs.length}문제</span></div>
     <ol class="k">${qs.map((q,j)=>`<li><span class="no">${j+1}</span><span class="q">${esc(q.show==='en'?q.en:q.ko)}</span><b>${esc(q.show==='en'?q.ko:q.en)}</b></li>`).join('')}</ol></div>`});
   $('#printArea').innerHTML=h}
@@ -1435,8 +1528,292 @@ function remoteSample(){
   return s}
 const useP=window.claude&&claude.use?claude.use('sample'):Promise.resolve(remoteSample());
 (window.claude&&claude.use?claude.use('tts'):Promise.resolve(null)).then(t=>{if(t)tts=t}).catch(()=>{});
+/* ================= 교과서 (찰칵교과서를 합쳤어요. 저장 키는 ck_) ================= */
+let tbApi=null;
+{
+const $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('ck_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ck_'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- 과목 ---------- */
+const SUBJ={en:'영어',so:'사회',hi:'역사',sc:'과학',etc:'기타'};
+const TYPES={blank:'빈칸',ox:'O/X',order:'순서',essay:'서술형'};
+const GUIDE={
+  en:`영어 교과서 본문이야.
+- blank: 본문 영어 문장을 그대로 쓰고, 꼭 외워야 할 단어·숙어·문법 표현 하나를 ____ 로 가려. 정답은 영어.
+- ox: 본문 내용과 맞는지 묻는 한국어 문장.
+- order: 본문의 이어진 영어 문장 4~6개를 원래 순서대로(문장 순서 맞추기). q는 "본문 문장 순서".
+- essay: 본문 문장 하나의 우리말 뜻을 주고 영작하게 해. q는 "다음 우리말을 영어로 쓰세요: (우리말)", m은 본문 영어 문장, p는 꼭 들어가야 할 영어 표현 2~3개.`,
+  so:`사회 교과서야.
+- blank: 핵심 개념어·제도·지역·용어를 가려.
+- order: 과정·절차·변화의 흐름이 있으면 그 순서(없으면 빈 배열).
+- essay: 개념의 뜻, 원인과 결과, 장단점, 사례를 설명하게 해.`,
+  hi:`역사 교과서야.
+- blank: 인물, 사건, 제도, 나라, 시기, 유물 이름을 가려.
+- order: 사건이 일어난 순서(시대 흐름). 본문에 근거가 있을 때만.
+- essay: 사건의 원인·결과·의의, 제도의 목적을 설명하게 해.`,
+  sc:`과학 교과서야.
+- blank: 과학 용어, 기관·물질 이름, 단위, 법칙을 가려.
+- order: 실험 과정, 현상이 일어나는 단계, 물질이 이동하는 경로(없으면 빈 배열).
+- essay: 원리, 이유, 실험 결과 해석을 설명하게 해.`,
+  etc:`교과서야. 시험에 나올 핵심 개념을 중심으로 만들어.`};
+const GEN=(sj,text)=>`${text?'아래 글은 한국 중학생의':'첨부한 사진은 한국 중학생의'} ${SUBJ[sj]} 교과서(또는 정리 노트)야. 이 내용으로 학교 시험 대비 문제를 만들어 줘.
+${GUIDE[sj]}
+공통 규칙:
+- 반드시 ${text?'글':'사진'}에 나온 내용만 써. 없는 사실을 지어내지 마.
+- key: 시험 전에 훑어볼 핵심 정리 4~8문장(짧게).
+- blank 8~12개: [문장, 정답, 다른 정답(없으면 "")]. 문장의 가린 자리는 ____ 로. 정답은 짧은 낱말.
+- ox 4~6개: [문장, 맞으면 1 틀리면 0, 짧은 해설]. 맞는 것과 틀린 것을 섞어.
+- order 0~2개: {"q":"무엇의 순서","s":[바른 순서의 항목 3~6개]}.
+- essay 2~3개: {"q":"질문","p":[채점 핵심 2~3개],"m":"모범 답안 1~2문장"}.
+- title: 단원이나 주제 이름(짧게).
+설명 없이 JSON만 답해:
+{"title":"","key":[""],"blank":[["","",""]],"ox":[["",1,""]],"order":[{"q":"","s":[""]}],"essay":[{"q":"","p":[""],"m":""}]}${text?'\n\n글:\n'+text.slice(0,12000):''}`;
+
+/* ---------- 예시 단원 (AI 없이도 바로 체험) ---------- */
+const SAMPLE=()=>({id:'s'+Date.now(),name:'예시: 광합성',subj:'sc',made:today(),hist:[],
+  key:['광합성은 식물이 빛에너지를 이용해 이산화 탄소와 물로 포도당과 산소를 만드는 과정이에요.','광합성은 잎의 세포 속 엽록체에서 일어나요.','광합성에 필요한 것: 빛, 이산화 탄소, 물','광합성으로 만든 포도당은 녹말로 바뀌어 저장되기도 해요.','빛이 셀수록 광합성량이 늘다가, 어느 정도 이상에서는 더 늘지 않아요.'],
+  items:[
+    {t:'blank',s:'광합성은 식물 세포의 ____에서 일어난다.',a:'엽록체',alt:[]},
+    {t:'blank',s:'광합성에 쓰이는 기체는 ____이다.',a:'이산화 탄소',alt:['CO2']},
+    {t:'blank',s:'광합성 결과 만들어져 밖으로 나가는 기체는 ____이다.',a:'산소',alt:[]},
+    {t:'blank',s:'광합성으로 만든 포도당은 ____으로 바뀌어 저장된다.',a:'녹말',alt:['전분']},
+    {t:'ox',s:'광합성은 빛이 없는 밤에도 활발하게 일어난다.',ok:false,why:'광합성에는 빛이 꼭 필요해요.'},
+    {t:'ox',s:'광합성 결과 포도당과 산소가 만들어진다.',ok:true,why:'광합성의 산물은 포도당과 산소예요.'},
+    {t:'ox',s:'빛이 강해질수록 광합성량은 끝없이 늘어난다.',ok:false,why:'어느 정도 이상이면 더 늘지 않아요.'},
+    {t:'order',q:'잎에서 녹말이 만들어지는지 알아보는 실험 순서',s:['식물을 하루 동안 어두운 곳에 둔다','잎의 일부를 은박지로 가리고 빛을 쪼인다','잎을 따서 에탄올에 넣고 물중탕한다','아이오딘-아이오딘화 칼륨 용액을 떨어뜨린다']},
+    {t:'essay',q:'광합성에 필요한 물질 두 가지와 광합성으로 만들어지는 물질 두 가지를 쓰시오.',p:['필요한 물질: 이산화 탄소와 물','만들어지는 물질: 포도당과 산소'],m:'광합성에는 이산화 탄소와 물이 필요하고, 그 결과 포도당과 산소가 만들어진다.'}
+  ]});
+
+let sets=store.get('sets',null);if(!sets||!sets.length){sets=[SAMPLE()];store.set('sets',sets)}
+let curId=store.get('cur',sets[0].id);
+const curSet=()=>sets.find(s=>s.id===curId)||sets[0];
+const save=()=>{store.set('sets',sets);store.set('cur',curId)};
+let settings=Object.assign({subj:'sc',types:{blank:1,ox:1,order:1,essay:1},shuffle:true},store.get('settings',{}));
+let step=1,quiz=[],cur=0,quizHist=null,graded=false;
+
+/* ---------- 화면 이동 ---------- */
+const go=n=>{step=n;document.body.dataset.tbstep=n;$$('#bookApp > section').forEach(s=>s.classList.toggle('on',s.id==='tb_s'+n));
+  $$('#bookApp .steps button').forEach(b=>b.classList.toggle('on',+b.dataset.go===n));
+  if(n===2)renderSet();if(n===3)showQ();if(n===1)$('#tb_aiLeft').textContent=aiLeftText();
+  window.scrollTo({top:0,behavior:'smooth'})};
+const enableSteps=()=>{$('#bookApp .steps [data-go="3"]').disabled=!quiz.length;$('#bookApp .steps [data-go="4"]').disabled=!graded};
+
+/* ---------- 1. 교과서 찍기 ---------- */
+const renderSubj=()=>{$('#tb_subjSeg').innerHTML=Object.entries(SUBJ).map(([k,v])=>`<button data-v="${k}" class="${settings.subj===k?'on':''}" aria-pressed="${settings.subj===k}">${v}</button>`).join('')};
+const shrink=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const k=Math.min(1,1568/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('변환 실패')),'image/jpeg',.86)};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('사진을 열 수 없어요'))};img.src=url});
+const upmsg=(t,warn)=>{$('#tb_upmsg').innerHTML=warn?`<span class="warn">${esc(t)}</span>`:esc(t)};
+
+const arr=x=>Array.isArray(x)?x:[];
+const str=x=>String(x??'').trim();
+const normSet=(r,sj,name)=>{const items=[];
+  arr(r&&r.blank).forEach(b=>{const v=Array.isArray(b)?b:[b&&b.s,b&&b.a,b&&b.alt];let s=str(v[0]),a=str(v[1]);if(!s||!a)return;
+    if(!/_{2,}/.test(s)){if(s.includes(a))s=s.replace(a,'____');else return}
+    items.push({t:'blank',s:s.replace(/_{2,}/,'____'),a,alt:(Array.isArray(v[2])?v[2]:str(v[2]).split(/[,/]/)).map(str).filter(x=>x&&x!==a)})});
+  arr(r&&r.ox).forEach(o=>{const v=Array.isArray(o)?o:[o&&o.s,o&&o.ok,o&&o.why];if(!str(v[0]))return;
+    items.push({t:'ox',s:str(v[0]),ok:v[1]===1||v[1]===true||v[1]==='1'||v[1]==='O',why:str(v[2])})});
+  arr(r&&r.order).forEach(o=>{const s=arr(o&&o.s).map(str).filter(Boolean);if(s.length>=3&&s.length<=8)items.push({t:'order',q:str(o.q)||'바른 순서',s})});
+  arr(r&&r.essay).forEach(o=>{if(!o||!str(o.q))return;items.push({t:'essay',q:str(o.q),p:arr(o.p).map(str).filter(Boolean),m:str(o.m)})});
+  return{id:'s'+Date.now(),name:name||str(r&&r.title)||SUBJ[sj]+' '+today(),subj:sj,made:today(),hist:[],key:arr(r&&r.key).map(str).filter(Boolean),items}};
+
+const makeSet=async({files=[],text=''})=>{
+  if(!sample){upmsg('이 화면에서는 AI 기능을 쓸 수 없어요.',1);return}
+  try{
+    busy('교과서 읽고 문제 만드는 중… 30초~1분쯤 걸려요');
+    const images=await Promise.all(files.slice(0,4).map(shrink));
+    const r=await sample.json(GEN(settings.subj,text),{images,modelTier:'complex'});
+    const set=normSet(r,settings.subj,$('#tb_setName').value.trim());
+    if(!set.items.length)throw new Error('문제를 만들지 못했어요. 글씨가 잘 보이게 다시 찍어 볼까요?');
+    sets.unshift(set);curId=set.id;save();$('#tb_setName').value='';$('#tb_paste').value='';$('#tb_file').value='';
+    upmsg(`문제 ${set.items.length}개를 만들었어요!`+(files.length>4?' (사진은 앞의 4장만 썼어요)':''));busy();go(2);
+  }catch(e){busy();upmsg(errMsg(e),1)}};
+
+/* ---------- 2. 단원 정리 ---------- */
+const renderSet=()=>{const s=curSet();
+  $('#tb_setSel').innerHTML=sets.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)} (${SUBJ[x.subj]||''})</option>`).join('');
+  $('#tb_setTitle').textContent=s.name;
+  const cnt=t=>s.items.filter(i=>i.t===t).length;
+  $('#tb_setMeta').textContent=`${SUBJ[s.subj]||''} · ${s.made} 만듦 · 문제 ${s.items.length}개`;
+  $('#tb_keyList').innerHTML=s.key.length?s.key.map(k=>`<li>${esc(k)}</li>`).join(''):'<li>핵심 정리가 없어요</li>';
+  $('#tb_typeSeg').innerHTML=Object.entries(TYPES).map(([k,v])=>{const n=cnt(k);return `<button data-t="${k}" class="${settings.types[k]&&n?'on':''}" ${n?'':'disabled'} aria-pressed="${!!(settings.types[k]&&n)}">${v}<span class="c">${n}</span></button>`}).join('');
+  $('#tb_shuf').checked=!!settings.shuffle;
+  const wn=s.items.filter(i=>i.w>0).length;$('#tb_wrongOnly').textContent=`자주 틀린 문제만 (${wn})`;$('#tb_wrongOnly').disabled=!wn;
+  $('#tb_start').disabled=!pickItems().length;
+  $('#tb_hist').innerHTML=s.hist.slice(-8).map(h=>`<span>${h.d} <b>${h.ok}</b>/${h.n}</span>`).join('');
+  $('#tb_delSet').disabled=sets.length<2};
+const pickItems=()=>{const s=curSet();return s.items.map((it,k)=>({it,k})).filter(o=>settings.types[o.it.t])};
+const makeQuiz=list=>{const by=t=>list.filter(o=>o.it.t===t);
+  quiz=['blank','ox','order','essay'].flatMap(t=>{const l=by(t);return settings.shuffle?shuffle(l.slice()):l})
+    .map(o=>({k:o.k,t:o.it.t,strokes:[],pick:null,ord:[],perm:o.it.t==='order'?shuffle(o.it.s.map((_,i)=>i)):null,res:null}));
+  cur=0;quizHist=null;graded=false;enableSteps();go(3)};
+
+/* ---------- 3. 문제 풀기 ---------- */
+const itemOf=q=>curSet().items[q.k];
+const gapHtml=s=>esc(s).replace('____','<span class="gap">?</span>');
+const isDone=q=>q.t==='ox'?q.pick!=null:q.t==='order'?q.ord.length===itemOf(q).s.length:hasAns(q);
+const hasAns=q=>hasInk(q.strokes);
+let qpad=null;
+const renderDots=()=>{$('#tb_dots').innerHTML=quiz.map((q,i)=>`<button data-q="${i}" class="${isDone(q)?'done':''} ${i===cur?'cur':''}" aria-label="${i+1}번 문제">${i+1}</button>`).join('')};
+const showQ=()=>{const q=quiz[cur];if(!q)return;const it=itemOf(q),sj=curSet().subj;
+  $('#tb_qno').textContent=`${cur+1}번 / ${quiz.length}`;$('#tb_qtag').textContent=TYPES[q.t];qpad=null;
+  const body=$('#tb_qbody');
+  if(q.t==='blank'){$('#tb_qhint').textContent=sj==='en'?'빈칸에 알맞은 영어를 쓰세요':'빈칸에 알맞은 말을 쓰세요';
+    body.innerHTML=`<div class="qtext">${gapHtml(it.s)}</div><div id="tb_padSlot"></div>`;
+    qpad=makePad($('#tb_padSlot'),{get:()=>q.strokes,cls:'sm',ph:'여기에 애플펜슬로 써 보세요'},renderDots)}
+  else if(q.t==='essay'){$('#tb_qhint').textContent='손글씨로 설명을 써 보세요. 날려 써도 괜찮아요';
+    body.innerHTML=`<div class="qtext sm">${esc(it.q)}</div><div id="tb_padSlot"></div>`;
+    qpad=makePad($('#tb_padSlot'),{get:()=>q.strokes,cls:'tall',ph:'여기에 답을 써요. 줄이 모자라면 작게 써도 돼요'},renderDots)}
+  else if(q.t==='ox'){$('#tb_qhint').textContent='맞으면 O, 틀리면 X를 눌러요';
+    body.innerHTML=`<div class="qtext">${esc(it.s)}</div><div class="oxrow"><button class="oxb ${q.pick===true?'on':''}" data-ox="1"><span class="big">O</span>맞아요</button><button class="oxb ${q.pick===false?'on':''}" data-ox="0"><span class="big">X</span>틀려요</button></div>`}
+  else{$('#tb_qhint').textContent='처음부터 순서대로 눌러요. 다시 누르면 빠져요';
+    body.innerHTML=`<div class="qtext sm">${esc(it.q)}</div><div class="ordlist">${q.perm.map(k=>{const p=q.ord.indexOf(k);return `<button class="ordb ${p>=0?'on':''}" data-k="${k}"><span class="num">${p>=0?p+1:''}</span><span>${esc(it.s[k])}</span></button>`}).join('')}</div><div class="row" style="justify-content:flex-end"><button class="clrlink" id="tb_ordReset">다시 고르기</button></div>`}
+  $('#tb_padbar').hidden=!qpad;
+  $('#tb_prev').disabled=cur===0;$('#tb_next').textContent=cur===quiz.length-1?'채점하기 ✓':'다음 →';
+  $('#tb_next').classList.toggle('red',cur===quiz.length-1);$('#tb_next').classList.toggle('main',cur!==quiz.length-1);
+  renderDots()};
+
+/* ---------- 4. 채점 ---------- */
+const READ=(items,en)=>`첨부한 이미지 ${items.length}장은 중학생이 애플펜슬로 쓴 빈칸 답안이야. 각 이미지 왼쪽에 파란색 문항 번호가 있어.
+각 답안의 글자를 보이는 그대로 옮겨 적어.
+- 글씨를 날려 썼어도 최대한 읽어. 틀린 철자나 틀린 내용도 절대 고치지 마. 쓴 그대로 적어.
+- 줄 긋고 고친 부분은 마지막에 남은 글자만 적어. 정말 못 읽는 글자만 ?로 적어.
+- 글자 종류: ${en?'영어':'한글(영어 약자나 숫자가 섞일 수 있어)'}
+JSON만 답해: {"answers":[{"no":1,"text":"..."}]}`;
+const JUDGE=(items,sj)=>`중학생 ${SUBJ[sj]} 빈칸 문제 채점이야. 학생 답이 정답과 같은 대상·개념을 가리키면 정답이야.
+- 띄어쓰기, 조사, 같은 뜻의 다른 표기(이산화탄소/CO2), 흔히 쓰는 줄임말은 정답.
+- 다른 개념이거나 너무 넓은 답은 오답.${sj==='en'?' 영어 철자가 하나라도 틀리면 오답.':''}
+${items.map((o,k)=>`${k+1}) 문장: ${o.it.s} / 정답: ${o.it.a}${o.it.alt.length?' (또는 '+o.it.alt.join(', ')+')':''} / 학생 답: ${o.read}`).join('\n')}
+note: 오답이면 짧은 한 줄 이유, 정답이면 "".
+JSON만 답해: {"results":[{"no":1,"correct":true,"note":""}]}`;
+const ESSAY=(it,sj)=>`첨부한 이미지는 중학생이 애플펜슬로 쓴 ${SUBJ[sj]} 서술형 답안이야.
+문제: ${it.q}
+채점 기준(핵심 내용):
+${it.p.map((p,k)=>`${k+1}) ${p}`).join('\n')}
+모범 답안: ${it.m}
+할 일:
+1. read: 학생이 쓴 글을 보이는 그대로 옮겨 적어. 고치지 말고, 정말 못 읽는 글자만 ?로.
+2. hit: 채점 기준마다 학생 답에 그 내용이 맞게 들어 있으면 1, 없거나 틀리면 0. 표현이 달라도 뜻이 같으면 1.${sj==='en'?' 영작이면 필수 표현을 맞게 썼는지 봐.':''}
+3. tip: 무엇을 보충하면 좋을지 친근한 해요체로 한두 문장.${sj==='en'?' 문법·철자 실수가 있으면 짚어 줘.':''}
+JSON만 답해: {"read":"","hit":[1,0],"tip":""}`;
+const pool=async(items,n,fn)=>{const out=new Array(items.length);let next=0;
+  await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;try{out[i]={ok:true,v:await fn(items[i],i)}}catch(e){out[i]={ok:false,e}}}}));return out};
+const norm=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[\s~.,·\-'’"“”!?]/g,'');
+const SELF='직접 채점: 정답과 비교해서 동그라미/빗금을 눌러 주세요';
+
+const grade=async()=>{if(!quiz.length)return;const sj=curSet().subj;const blanks=[],essays=[];
+  for(const q of quiz){const it=itemOf(q);q.img=null;
+    if(q.t==='ox'){q.res=q.pick==null?{ok:false,note:'고르지 않았어요'}:{ok:q.pick===it.ok,note:it.why};continue}
+    if(q.t==='order'){if(q.ord.length<it.s.length){q.res={ok:false,note:'순서를 다 고르지 않았어요'};continue}
+      const right=q.ord.filter((v,i)=>v===i).length;q.res={ok:right===it.s.length,note:right===it.s.length?'':`${it.s.length}개 중 ${right}개가 제자리예요`};continue}
+    if(!hasInk(q.strokes)){q.res={ok:false,note:'답을 쓰지 않았어요'};continue}
+    q.img=inkCanvas(q.strokes,0).toDataURL('image/png');
+    if(!sample){q.res={ok:null,note:SELF};continue}
+    q.res=null;(q.t==='blank'?blanks:essays).push({q,it})}
+  if(blanks.length||essays.length)busy(`손글씨 읽고 채점하는 중… (${blanks.length+essays.length}문제)`);
+  const fail=(list,e)=>list.forEach(o=>{if(!o.q.res)o.q.res={ok:null,note:(e&&e.code==='daily_limit'?errMsg(e):/접속 코드가 있어야/.test(e&&e.message||'')?'':'AI로 채점하지 못했어요('+errMsg(e)+'). ')+SELF}});
+  const jobs=[];
+  /* 빈칸: 4문제씩 묶어 동시에 읽고, 글자가 다르면 AI가 뜻을 비교 */
+  if(blanks.length)jobs.push((async()=>{
+    const batches=[];for(let i=0;i<blanks.length;i+=4)batches.push(blanks.slice(i,i+4));
+    const rb=await pool(batches,4,async batch=>{const images=[];for(let k=0;k<batch.length;k++)images.push(await toBlob(inkCanvas(batch[k].q.strokes,k+1)));
+      const r=await sample.json(READ(batch,sj==='en'),{images,modelTier:'complex'});const a=(r&&r.answers)||(Array.isArray(r)?r:[]);
+      batch.forEach((o,k)=>{const m=a.find(x=>+x.no===k+1)||a[k];o.read=m?str(m.text):null})});
+    const bad=rb.find(x=>!x.ok);if(bad){fail(blanks.filter(o=>o.read===undefined),bad.e)}
+    const judge=[];
+    for(const o of blanks){if(o.q.res)continue;const read=o.read;
+      if(!read||/^[?\s]+$/.test(read)){o.q.res={ok:null,read:null,note:'글씨를 알아보기 어려워요. '+SELF};continue}
+      const r=norm(read),keys=[o.it.a,...o.it.alt].map(norm);
+      if(keys.includes(r)||(sj!=='en'&&r.length>=2&&keys.some(k=>k.length>=2&&(k.includes(r)||r.includes(k)))))o.q.res={ok:true,read};else judge.push(o)}
+    if(judge.length){try{const r=await sample.json(JUDGE(judge,sj),{modelTier:'default'});const a=(r&&r.results)||(Array.isArray(r)?r:[]);
+      judge.forEach((o,k)=>{const m=a.find(x=>+x.no===k+1)||a[k];o.q.res=m?{ok:!!m.correct,read:o.read,note:m.correct?'':str(m.note)}:{ok:null,read:o.read,note:SELF}})}
+      catch(e){judge.forEach(o=>{o.q.res={ok:null,read:o.read,note:errMsg(e)}})}}
+  })());
+  /* 서술형: 한 문제씩 동시에 읽고 채점 */
+  if(essays.length)jobs.push((async()=>{
+    const re=await pool(essays,3,async o=>{const r=await sample.json(ESSAY(o.it,sj),{images:[await toBlob(inkCanvas(o.q.strokes,0))],modelTier:'complex'});
+      const hit=o.it.p.map((_,k)=>arr(r&&r.hit)[k]?1:0),got=hit.filter(Boolean).length;
+      o.q.res={ok:got===o.it.p.length&&o.it.p.length>0,read:str(r&&r.read),hit,part:`핵심 ${o.it.p.length}개 중 ${got}개`,tip:str(r&&r.tip)}});
+    const bad=re.find(x=>!x.ok);if(bad)fail(essays,bad.e);
+  })());
+  await Promise.all(jobs);busy();
+  const s=curSet();
+  quiz.forEach(q=>{if(q.res&&q.res.ok!=null){const it=itemOf(q);if(q.counted!=null&&q.counted===false)it.w=Math.max(0,(it.w||0)-1);if(q.res.ok===false)it.w=(it.w||0)+1;q.counted=q.res.ok}});
+  if(!quizHist){quizHist={d:today(),ok:0,n:quiz.length};s.hist.push(quizHist);if(s.hist.length>30)s.hist.splice(0,s.hist.length-30)}
+  quizHist.ok=okCount();graded=true;save();markDay();enableSteps();renderRes();go(4)};
+const okCount=()=>quiz.filter(q=>q.res&&q.res.ok===true).length;
+
+const O='<svg viewBox="0 0 56 56" fill="none"><path d="M30 6c13 1 21 11 20 23-1 13-12 21-24 20C13 48 5 38 7 25 9 14 18 7 33 9" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/></svg>';
+const X='<svg viewBox="0 0 56 56" fill="none"><path d="M44 8L12 48" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/></svg>';
+const Q='<svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="20" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="4 5"/><text x="28" y="35" text-anchor="middle" font-size="20" fill="var(--mute)" font-family="Pretendard,sans-serif">?</text></svg>';
+const renderRes=()=>{const n=quiz.length,ok=okCount(),un=quiz.filter(q=>q.res&&q.res.ok===null).length;
+  $('#tb_big').innerHTML=`${ok}<span style="font-size:.55em"> / ${n}</span><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M110 8C170 8 196 30 192 54 188 80 140 94 96 92 44 90 6 74 8 48 10 22 50 6 120 12" fill="none" stroke="var(--red)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+  const pct=n?Math.round(ok/n*100):0;
+  $('#tb_scoreTxt').textContent=un?`아직 채점 안 된 문제가 ${un}개 있어요`:pct===100?'만점! 완벽해요':pct>=80?`${pct}점 · 거의 다 왔어요`:pct>=50?`${pct}점 · 틀린 것만 한 번 더!`:`${pct}점 · 핵심 정리부터 다시 봐요`;
+  $('#tb_retryWrong').disabled=!quiz.some(q=>q.res&&q.res.ok!==true);
+  $('#tb_res').innerHTML=quiz.map((q,i)=>{const it=itemOf(q),r=q.res||{};let b='';
+    if(q.t==='blank')b=`<div class="w">${i+1}. ${esc(it.s).replace('____',`<span class="fill">${esc(it.a)}</span>`)}</div>
+      <div class="a">${r.read?`AI가 읽은 내 답 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(it.a)}</b>${it.alt.length?` (${esc(it.alt.join(', '))}도 정답)`:''}</div>`;
+    else if(q.t==='ox')b=`<div class="w">${i+1}. ${esc(it.s)}</div><div class="a">내 답 <b>${q.pick==null?'-':q.pick?'O':'X'}</b> · 정답 <b>${it.ok?'O':'X'}</b></div>`;
+    else if(q.t==='order')b=`<div class="w">${i+1}. ${esc(it.q)}</div><div class="a">바른 순서</div><ol class="olist">${it.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+      ${r.ok!==true&&q.ord.length?`<div class="a">내가 고른 순서</div><ol class="olist">${q.ord.map(k=>`<li>${esc(it.s[k])}</li>`).join('')}</ol>`:''}`;
+    else b=`<div class="w">${i+1}. ${esc(it.q)}</div>${r.part?`<div class="part">${esc(r.part)}</div>`:''}
+      <ul class="pts">${it.p.map((p,k)=>`<li class="${r.hit?(r.hit[k]?'y':'n'):''}">${esc(p)}</li>`).join('')}</ul>
+      ${r.read?`<div class="a">AI가 읽은 내 답: ${esc(r.read)}</div>`:''}${r.tip?`<div class="tip">${esc(r.tip)}</div>`:''}<div class="model"><b>모범 답안</b> ${esc(it.m)}</div>`;
+    const showNote=r.note&&(r.ok!==true||q.t==='ox');
+    return `<li><button class="mk" data-mk="${i}" aria-label="${i+1}번 정답 오답 바꾸기">${r.ok===true?O:r.ok===false?X:Q}</button>
+      <div><span class="tg">${TYPES[q.t]}</span>${b}${showNote?`<div class="nt" style="${r.ok===true?'color:var(--mute)':''}">${esc(r.note)}</div>`:''}${q.img?`<img class="ink ${q.t==='essay'?'tall':''}" src="${q.img}" alt="${i+1}번 내 글씨">`:''}</div></li>`}).join('')};
+
+/* ---------- 이벤트 ---------- */
+$('#bookApp .steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.go)});
+$('#tb_subjSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.subj=b.dataset.v;store.set('settings',settings);renderSubj()});
+$('#tb_file').addEventListener('change',e=>{const f=[...e.target.files].filter(x=>/^image\//.test(x.type)||/\.(heic|heif)$/i.test(x.name));if(f.length)makeSet({files:f})});
+$('#tb_pasteBtn').addEventListener('click',()=>{const t=$('#tb_paste').value.trim();if(t.length<30){upmsg('본문을 조금 더 길게 붙여 넣어 주세요.',1);return}makeSet({text:t})});
+$('#tb_setSel').addEventListener('change',e=>{curId=e.target.value;save();renderSet()});
+$('#tb_delSet').addEventListener('click',e=>{const b=e.currentTarget;if(sets.length<2)return;
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 지울까요?';setTimeout(()=>{delete b.dataset.c;b.textContent='삭제'},3000);return}
+  delete b.dataset.c;b.textContent='삭제';sets=sets.filter(s=>s.id!==curId);curId=sets[0].id;save();renderSet()});
+$('#tb_typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;settings.types[b.dataset.t]=settings.types[b.dataset.t]?0:1;store.set('settings',settings);renderSet()});
+$('#tb_shuf').addEventListener('change',e=>{settings.shuffle=e.target.checked;store.set('settings',settings)});
+$('#tb_start').addEventListener('click',()=>{const l=pickItems();if(l.length)makeQuiz(l)});
+$('#tb_wrongOnly').addEventListener('click',()=>{const s=curSet();const l=s.items.map((it,k)=>({it,k})).filter(o=>o.it.w>0).sort((a,b)=>b.it.w-a.it.w);if(l.length)makeQuiz(l)});
+$('#tb_qbody').addEventListener('click',e=>{const q=quiz[cur];if(!q)return;
+  const ox=e.target.closest('[data-ox]');if(ox){q.pick=ox.dataset.ox==='1';showQ();return}
+  const ob=e.target.closest('[data-k]');if(ob){const k=+ob.dataset.k,p=q.ord.indexOf(k);if(p>=0)q.ord.splice(p,1);else q.ord.push(k);showQ();return}
+  if(e.target.closest('#tb_ordReset')){q.ord=[];showQ()}});
+$('#tb_undo').addEventListener('click',()=>{if(qpad)qpad.undo()});
+$('#tb_clr').addEventListener('click',()=>{if(qpad)qpad.clear()});
+$('#tb_prev').addEventListener('click',()=>{if(cur>0){cur--;showQ()}});
+$('#tb_next').addEventListener('click',()=>{if(cur<quiz.length-1){cur++;showQ()}else grade()});
+$('#tb_toGrade').addEventListener('click',grade);
+$('#tb_dots').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){cur=+b.dataset.q;showQ()}});
+$('#tb_res').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const q=quiz[+b.dataset.mk],it=itemOf(q);
+  q.res=q.res||{};q.res.ok=q.res.ok!==true;
+  if(q.counted===false)it.w=Math.max(0,(it.w||0)-1);if(q.res.ok===false)it.w=(it.w||0)+1;q.counted=q.res.ok;
+  if(quizHist)quizHist.ok=okCount();save();renderRes()});
+$('#tb_retryWrong').addEventListener('click',()=>{const w=quiz.filter(q=>q.res&&q.res.ok!==true);if(!w.length)return;
+  quiz=w.map(q=>({k:q.k,t:q.t,strokes:[],pick:null,ord:[],perm:q.perm?shuffle(q.perm.slice()):null,res:null}));cur=0;quizHist=null;graded=false;enableSteps();go(3)});
+$('#tb_retryAll').addEventListener('click',()=>{quiz=quiz.map(q=>({k:q.k,t:q.t,strokes:[],pick:null,ord:[],perm:q.perm?shuffle(q.perm.slice()):null,res:null}));cur=0;quizHist=null;graded=false;enableSteps();go(3)});
+$('#tb_backSet').addEventListener('click',()=>go(2));
+
+
+$('#tb_toBlank').addEventListener('click',()=>showApp('blank'));
+renderSubj();enableSteps();
+if(sets.length===1&&sets[0].name.startsWith('예시'))upmsg('지금은 예시 단원(광합성)이 들어 있어요. ② 단원 정리에서 바로 풀어 볼 수 있어요.');
+tbApi={
+  show(){document.body.dataset.tbstep=step;if(step===1)$('#tb_aiLeft').textContent=aiLeftText();if(step===2)renderSet();if(step===3)showQ()},
+  counts(){return{sets:sets.filter(x=>!x.name.startsWith('예시')).length}},
+  wrongHtml(){const ss=sets.filter(x=>x.items.some(i=>i.w>0));let h='<h3 class="sec">📗 교과서 오답</h3>';
+    if(!ss.length)return h+'<p class="note">교과서에서 자주 틀린 문제가 아직 없어요.</p>';
+    return h+ss.map(x=>{const its=x.items.filter(i=>i.w>0).sort((a,b)=>b.w-a.w);
+      return `<div class="ncard"><div><h3>${esc(x.name)}</h3><div class="meta">${SUBJ[x.subj]||''} · ${its.length}문제</div></div><div class="acts"><button class="red" data-tw="${esc(x.id)}">틀린 문제만 다시 풀기</button></div></div>
+      <ul class="wl" style="margin-top:0">${its.map(i=>`<li><span class="tg t">${TYPES[i.t]}</span>${esc(i.t==='blank'?i.s.replace('____','('+i.a+')'):i.t==='ox'?i.s:i.q)} <span class="bad">${+i.w}</span></li>`).join('')}</ul>`}).join('')},
+  startWrong(id){curId=id;save();const l=curSet().items.map((it,k)=>({it,k})).filter(o=>o.it.w>0).sort((a,b)=>b.it.w-a.it.w);if(!l.length)return;showApp('book');makeQuiz(l)}};
+}
+{const a=new URLSearchParams(location.search).get('app');if(a==='book'||a==='wrong'||a==='blank')showApp(a)}
 /* ---------- 앱 공유: QR, 링크 복사, 카톡·메시지로 보내기 ---------- */
-{const URL0='https://chalkak-kr.pages.dev',DATA={title:'찰칵단어',text:'단어장을 찍으면 바로 시험지가 돼요. 찰칵단어로 같이 공부해요!',url:URL0};
+{const URL0='https://chalkak-kr.pages.dev',DATA={title:'찰칵',text:'단어장도 교과서도 찍으면 바로 시험지가 돼요. 찰칵으로 같이 공부해요!',url:URL0};
   const msg=t=>{$('#appMsg').textContent=t};
   $('#appShare').addEventListener('click',()=>{msg('');$('#appSend').hidden=!(navigator.share&&(!navigator.canShare||navigator.canShare(DATA)));$('#appDlg').showModal()});
   $('#appSend').addEventListener('click',async()=>{try{await navigator.share(DATA)}catch(e){if(e&&e.name!=='AbortError')msg('보내기가 안 돼요. 복사해서 붙여 넣어 주세요.')}});
