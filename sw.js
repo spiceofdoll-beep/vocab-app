@@ -2,7 +2,7 @@
    - 앱 화면(index.html): 인터넷이 되면 새 버전, 안 되면 저장해 둔 버전
    - 아이콘·글꼴 같은 파일: 저장해 둔 것을 바로 쓰고 뒤에서 새로 받아 둠
    - AI 서버(사진 읽기·채점)는 저장하지 않아요. 인터넷이 있어야 해요. */
-const CACHE = 'vq-v10';
+const CACHE = 'vq-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('vq-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -25,6 +25,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
   if (!same && !FONT_HOSTS.includes(url.hostname)) return;
+  // 찰칵교과서(/textbook/)는 자기 서비스 워커가 맡아요
+  if (same && url.pathname.includes('/textbook/')) return;
 
   // 앱 화면: 인터넷 먼저, 안 되면 저장본
   if (req.mode === 'navigate') {

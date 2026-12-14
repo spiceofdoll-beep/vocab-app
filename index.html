@@ -52,6 +52,8 @@ body[data-app=word][data-step="1"] .hero{display:block}
 .rot span:nth-child(2){animation-delay:3.5s}.rot span:nth-child(3){animation-delay:7s}
 @keyframes rot{0%{opacity:0;transform:translateY(.35em)}4%,29%{opacity:1;transform:none}33%,100%{opacity:0;transform:translateY(-.35em)}}
 @media(prefers-reduced-motion:reduce){.rot span{animation:none}.rot span:first-child{opacity:1}}
+.newapp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 16px;border-radius:var(--pill);background:var(--paper);border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;max-width:100%;text-align:left}
+.newapp b{font-size:11px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:6px;padding:2px 6px;flex:none}
 .hero p{margin:16px auto 0;max-width:30em;color:var(--mute);font-size:clamp(15px,2.2vw,18px)}
 
 /* 메뉴 · 단계 */
@@ -354,6 +356,7 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
 <div class="hero">
   <h1>단어장을 찍으면,<br><span class="rot"><span>바로 시험지가 돼요</span><span>손글씨로 채점해요</span><span>틀린 건 내일 다시</span></span></h1>
   <p>사진 한 장이면 단어시험 준비 끝. 쓰고, 채점하고, 틀린 단어만 다시 외워요.</p>
+  <a class="newapp" href="textbook/"><b>NEW</b> 찰칵교과서: 사회·역사·과학·영어 교과서를 찍으면 시험 문제가 돼요 →</a>
 </div>
 <nav class="apptabs" aria-label="메뉴">
   <button data-app="word" class="on">단어시험</button>
