@@ -139,7 +139,10 @@ td.x{width:44px}td.x button{border:0;min-height:40px;padding:0;width:40px;color:
 background-image:linear-gradient(to bottom,transparent 66%,#ece6d6 66%,#ece6d6 calc(66% + 1.5px),transparent calc(66% + 1.5px))}
 .wpad.sm{height:clamp(200px,30vh,300px)}
 .wpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.wpad .ph{position:absolute;left:20px;top:16px;right:20px;color:#a9a493;font-size:16px;pointer-events:none}
+.wpadw{position:relative}
+.ptool{position:absolute;top:8px;right:8px;z-index:2;padding:3px;box-shadow:0 1px 4px rgba(40,30,90,.08)}.ptool button{min-height:36px;padding:0 12px;font-size:14px}
+.wpad.erasing{cursor:cell}
+.wpad .ph{position:absolute;left:20px;top:16px;right:190px;color:#a9a493;font-size:16px;pointer-events:none}
 .padbar{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}
 .res .ink{display:block;max-width:min(260px,100%);max-height:96px;margin-top:8px;border-radius:10px;border:1px solid var(--rule);background:#fff}
 .res .ans{height:96px;font-size:28px}
@@ -1045,35 +1048,51 @@ const hasInk=st=>!!st&&st.some(s=>!s.erase);
 const hasAns=q=>hasInk(q.strokes);
 /* 좌표는 칸 너비 기준(0~1)으로 저장해서 화면을 돌려도 글씨 모양이 그대로예요 */
 const plw=(p,w)=>Math.max(2.2,Math.min(w,760)*0.0085*(0.55+(p||.5)*0.9));
+const eW=W=>Math.max(22,Math.min(W,760)*0.05); /* 지우개 굵기(px) */
 const makePad=(host,o,onChange)=>{
-  host.innerHTML=`<div class="wpad ${o.cls||''}"><span class="ph">${o.ph}</span><canvas aria-label="손글씨 답 쓰는 칸"></canvas></div>`;
-  const pad=host.firstChild,cv=pad.querySelector('canvas'),phEl=pad.querySelector('.ph'),ctx=cv.getContext('2d');let W=0,drawing=null;
+  host.innerHTML=`<div class="wpadw"><div class="wpad ${o.cls||''}"><span class="ph">${o.ph}</span><canvas aria-label="손글씨 답 쓰는 칸"></canvas><div class="ring"></div></div>
+    <div class="tool ptool" role="group" aria-label="펜 지우개 전환"><button type="button" data-m="pen" class="on" aria-pressed="true">✏️ 펜</button><button type="button" data-m="erase" aria-pressed="false">🧽 지우개</button></div></div>`;
+  const pad=host.querySelector('.wpad'),cv=pad.querySelector('canvas'),phEl=pad.querySelector('.ph'),ring=pad.querySelector('.ring'),tg=host.querySelector('.ptool'),ctx=cv.getContext('2d');let W=0,drawing=null,mode='pen';
   const prep=()=>{const d=devicePixelRatio||1;ctx.setTransform(d,0,0,d,0,0);ctx.strokeStyle=ctx.fillStyle=INK;ctx.lineCap='round';ctx.lineJoin='round'};
-  const seg=(a,b)=>{ctx.lineWidth=plw(b[2],W);ctx.beginPath();ctx.moveTo(a[0]*W,a[1]*W);ctx.lineTo(b[0]*W,b[1]*W);ctx.stroke()};
-  const draw=s=>{const P=s.pts;if(P.length===1){ctx.beginPath();ctx.arc(P[0][0]*W,P[0][1]*W,plw(P[0][2],W)/2,0,7);ctx.fill()}else for(let i=1;i<P.length;i++)seg(P[i-1],P[i])};
-  const redraw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);prep();const st=o.get();st.forEach(draw);phEl.style.display=hasInk(st)?'none':''};
+  const lw=(s,p)=>s.erase?s.w*W:plw(p[2],W);
+  const seg=(s,a,b)=>{ctx.globalCompositeOperation=s.erase?'destination-out':'source-over';ctx.lineWidth=lw(s,b);ctx.beginPath();ctx.moveTo(a[0]*W,a[1]*W);ctx.lineTo(b[0]*W,b[1]*W);ctx.stroke();ctx.globalCompositeOperation='source-over'};
+  const draw=s=>{const P=s.pts;if(P.length===1){ctx.globalCompositeOperation=s.erase?'destination-out':'source-over';ctx.beginPath();ctx.arc(P[0][0]*W,P[0][1]*W,lw(s,P[0])/2,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}else for(let i=1;i<P.length;i++)seg(s,P[i-1],P[i])};
+  const redraw=()=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);prep();const st=o.get()||[];st.forEach(draw);phEl.style.display=hasInk(st)?'none':''};
   const size=()=>{const r=pad.getBoundingClientRect();if(!r.width)return;W=r.width;const d=devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(r.height*d);redraw()};
   new ResizeObserver(size).observe(pad);
   const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width,e.pointerType==='mouse'?.5:(e.pressure||.5)]};
+  /* 지우개 동그라미: 지우개일 때 펜 끝을 따라다녀요 */
+  const moveRing=(e,er)=>{if(!er){ring.style.display='none';return}const r=cv.getBoundingClientRect();const d=eW(W);
+    ring.style.width=ring.style.height=d+'px';ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';ring.style.display='block'};
+  const setMode=m=>{mode=m;tg.querySelectorAll('button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pad.classList.toggle('erasing',m==='erase');if(m==='pen')ring.style.display='none'};
+  tg.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
+  /* 펜 뒤쪽 지우개 버튼(지원하는 펜만)도 지우개로 써요 */
+  const isEr=e=>mode==='erase'||e.button===5||(e.buttons&32);
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType==='pen'&&!penSeen)markPen();
     if(penSeen&&!allowTouch&&e.pointerType==='touch')return;
-    if(drawing)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-    const s={pts:[pt(e)]};o.get().push(s);drawing={id:e.pointerId,s};phEl.style.display='none';prep();draw(s)});
-  cv.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
+    if(drawing)return;e.preventDefault();
+    const st=o.get();if(!st)return;const er=isEr(e);if(er&&!hasInk(st))return;
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    const s={pts:[pt(e)]};if(er){s.erase=true;s.w=eW(W)/W}
+    st.push(s);drawing={id:e.pointerId,s};if(!er)phEl.style.display='none';prep();draw(s);moveRing(e,er)});
+  cv.addEventListener('pointermove',e=>{if(!drawing){if(e.pointerType!=='touch')moveRing(e,mode==='erase');return}
+    if(e.pointerId!==drawing.id)return;e.preventDefault();moveRing(e,drawing.s.erase);
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];const P=drawing.s.pts;prep();
-    for(const ev of (evs.length?evs:[e])){const p=pt(ev);const l=P[P.length-1];P.push(p);seg(l,p)}});
-  const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;redraw();onChange&&onChange()}};
+    for(const ev of (evs.length?evs:[e])){const p=pt(ev);const l=P[P.length-1];P.push(p);seg(drawing.s,l,p)}});
+  cv.addEventListener('pointerleave',()=>{if(!drawing)ring.style.display='none'});
+  const end=e=>{if(drawing&&e.pointerId===drawing.id){const er=drawing.s.erase;drawing=null;if(e.pointerType!=='pen'||e.type==='pointercancel'||!er)ring.style.display='none';redraw();onChange&&onChange()}};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
   const ch=()=>{redraw();onChange&&onChange()};
-  return{undo(){const st=o.get();if(st.length){st.pop();ch()}},clear(){o.get().length=0;ch()}}};
+  return{undo(){const st=o.get();if(st&&st.length){st.pop();ch()}},clear(){const st=o.get();if(st)st.length=0;setMode('pen');ch()},setMode}};
 let qpad=null;
 const makeAns=q=>{qpad=makePad($('#ansSlot'),{get:()=>q.strokes,ph:'여기에 애플펜슬로 써 보세요. 쓴 글씨 그대로 남아요.'},renderDots)};
 /* 채점용 그림: 글씨 부분만 잘라 흰 바탕에 검은 글씨로. no가 있으면 왼쪽에 문항 번호 */
 const inkCanvas=(st,no)=>{const R=900;let x0=9,y0=9,x1=-9,y1=-9;
-  st.forEach(s=>s.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));
+  st.forEach(s=>{if(!s.erase)s.pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])})});
+  if(x1<x0){x0=y0=0;x1=y1=.1}
   const pd=.03;x0-=pd;y0-=pd;x1+=pd;y1+=pd;const cw=(x1-x0)*R,chh=(y1-y0)*R;
   const k=Math.min(2.2,Math.max(1,200/chh),1600/cw),L=no?90:0;
   const c=document.createElement('canvas');c.width=Math.round(cw*k)+L+10;c.height=Math.max(no?140:60,Math.round(chh*k)+20);const x=c.getContext('2d');
@@ -1082,7 +1101,7 @@ const inkCanvas=(st,no)=>{const R=900;let x0=9,y0=9,x1=-9,y1=-9;
     x.strokeStyle='#cbd5e1';x.lineWidth=2;x.beginPath();x.moveTo(L-6,8);x.lineTo(L-6,c.height-8);x.stroke()}
   const oy=(c.height-chh*k)/2,X=p=>L+(p[0]-x0)*R*k,Y=p=>oy+(p[1]-y0)*R*k;
   x.strokeStyle=x.fillStyle='#111';x.lineCap='round';x.lineJoin='round';
-  st.forEach(s=>{const P=s.pts;x.lineWidth=Math.max(4,plw(P[0][2],R))*k;x.beginPath();x.moveTo(X(P[0]),Y(P[0]));
+  st.forEach(s=>{const P=s.pts;x.strokeStyle=s.erase?'#fff':'#111';x.lineWidth=s.erase?s.w*R*k:Math.max(4,plw(P[0][2],R))*k;x.beginPath();x.moveTo(X(P[0]),Y(P[0]));
     if(P.length===1)x.lineTo(X(P[0])+.1,Y(P[0]));for(let i=1;i<P.length;i++)x.lineTo(X(P[i]),Y(P[i]));x.stroke()});
   return c};
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
