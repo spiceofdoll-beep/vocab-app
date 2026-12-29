@@ -352,6 +352,21 @@ dialog.sheet::backdrop{background:rgba(10,12,16,.45);-webkit-backdrop-filter:blu
 .keybox{background:var(--soft);border-radius:18px;padding:6px 18px 10px;margin-top:6px}
 .keybox ol{margin:0;padding-left:1.3em}.keybox li{margin:6px 0;line-height:1.55}
 .typeseg button .c{font-size:13px;color:inherit;opacity:.7;margin-left:2px}
+.lvl{font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.hardrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}.hardrow .note{margin:0;flex:1;min-width:200px}
+/* 5지선다·수능형 */
+.mat{border:1.5px solid var(--rule);border-radius:18px;padding:14px 18px;margin:0 0 14px;font-size:clamp(16px,2.3vw,18px);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.mat u,.qtext u{text-underline-offset:4px;text-decoration-thickness:2px}
+.mat .gap{min-width:5em}
+.mat .tw{overflow-x:auto}.mat table{border-collapse:collapse;width:100%;font-size:.95em;line-height:1.5}.mat p+.tw{margin-top:10px}.mat p{margin:0}
+.mat th,.mat td{font-size:inherit;border:1px solid var(--rule);padding:7px 10px;text-align:center}.mat th{background:var(--soft);font-weight:700}
+.bogi{position:relative;padding-top:20px;margin-top:22px}.bogi>b{position:absolute;top:-.85em;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;font-size:15px;color:var(--mute)}
+.bogi div{padding-left:1.6em;text-indent:-1.6em}.bogi div+div{margin-top:6px}.bogi i{font-style:normal;font-weight:700;display:inline-block;width:1.6em;text-indent:0}
+.ordb.mcb .num{border-style:solid}
+#tb_res .mat{font-size:15px;line-height:1.65;padding:10px 14px;margin:8px 0;border-radius:14px}#tb_res .bogi{margin-top:18px;padding-top:16px}
+#tb_res details{margin:4px 0}#tb_res details summary{font-size:14px;color:var(--mute);cursor:pointer;padding:6px 0}
+#tb_res .cl{margin:4px 0;font-size:15px;line-height:1.55}#tb_res .cl div{padding:3px 0 3px 1.6em;text-indent:-1.6em}#tb_res .cl .y{color:var(--ok);font-weight:700}#tb_res .cl .n{color:var(--red)}
+#tb_res .whybox{font-size:15px;line-height:1.6;background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:6px}#tb_res .whybox div+div{margin-top:4px}
 #tb_hist{margin-top:14px}
 .qtag{display:inline-block;font:700 13px var(--f);color:var(--brand2);background:color-mix(in srgb,var(--brand2) 12%,transparent);border-radius:var(--pill);padding:3px 10px;margin-left:6px}
 .qtext{font-size:clamp(21px,3.4vw,28px);font-weight:700;line-height:1.5;letter-spacing:-.025em;margin:4px 0 16px;word-break:keep-all;overflow-wrap:anywhere}
@@ -493,6 +508,7 @@ td{border-top:2px solid var(--paper)}
 .dots button{border:2px solid var(--rule);font-weight:800;background:var(--paper)}
 .dots button.done{background:var(--brand);color:#fff;border-color:var(--brand)}
 .dots button.cur{border-color:var(--brand);color:var(--brand)}
+.dots button.done.cur{color:#fff;outline:2px solid var(--brand);outline-offset:2px}
 .nav button{min-height:58px}
 .tool{background:var(--soft)}
 .oxb{border-radius:26px}
@@ -778,7 +794,11 @@ dialog.sheet{border-radius:32px;box-shadow:0 30px 80px -20px rgba(40,30,120,.45)
   <h3>핵심 정리 <span class="note" style="font-weight:400;margin:0">· 풀기 전에 한 번 훑어봐요</span></h3>
   <div class="keybox"><ol id="tb_keyList"></ol></div>
   <h3>문제 종류</h3>
-  <div class="seg typeseg" id="tb_typeSeg" role="group" aria-label="문제 종류"></div>
+  <div class="lvl">기본</div>
+  <div class="seg typeseg" id="tb_typeSeg" role="group" aria-label="기본 문제 종류"></div>
+  <div class="lvl">심화</div>
+  <div class="seg typeseg" id="tb_hardSeg" role="group" aria-label="심화 문제 종류"></div>
+  <div class="hardrow"><button class="ghost" id="tb_hardBtn">심화 문제 만들기</button><span class="note" id="tb_hardMsg" aria-live="polite"></span></div>
   <label class="chk"><input type="checkbox" id="tb_shuf"> 순서 섞기</label>
   <div class="row" style="margin-top:14px"><button class="red" id="tb_start">문제 풀기 시작</button><button class="ghost" id="tb_wrongOnly">자주 틀린 문제만</button></div>
   <div class="hist" id="tb_hist"></div>
@@ -1743,7 +1763,9 @@ const $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('ck_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ck_'+k,JSON.stringify(v))}catch(e){}}};
 /* ---------- 과목 ---------- */
 const SUBJ={en:'영어',so:'사회',hi:'역사',sc:'과학',etc:'기타'};
-const TYPES={blank:'빈칸',ox:'O/X',order:'순서',essay:'서술형'};
+const BASIC={blank:'빈칸',ox:'O/X',order:'순서',essay:'서술형'};
+const HARD={mc:'5지선다',csat:'수능형',think:'사고력 서술형'};
+const TYPES={...BASIC,...HARD};const isHard=t=>t in HARD,isMc=t=>t==='mc'||t==='csat';
 const GUIDE={
   en:`영어 교과서 본문이야.
 - blank: 본문 영어 문장을 그대로 쓰고, 꼭 외워야 할 단어·숙어·문법 표현 하나를 ____ 로 가려. 정답은 영어.
@@ -1776,7 +1798,60 @@ ${GUIDE[sj]}
 설명 없이 JSON만 답해:
 {"title":"","key":[""],"blank":[["","",""]],"ox":[["",1,""]],"order":[{"q":"","s":[""]}],"essay":[{"q":"","p":[""],"m":""}]}${text?'\n\n글:\n'+text.slice(0,12000):''}`;
 
+/* ---------- 심화 문제: 5지선다·수능형·사고력 서술형 ---------- */
+const HGUIDE={
+  en:`- mc: 낱말의 쓰임, 문법(어법), 대화·본문 내용 이해를 골고루.
+- csat 유형(서로 다르게 골라): 빈칸 추론(d의 핵심 부분을 ____ 로 비우고 c는 영어), 글의 주제·요지, 흐름과 관계없는 문장(d의 문장 다섯 개 앞에 ①~⑤), 주어진 문장이 들어갈 곳(q에 문장, d에 ( ① )~( ⑤ )), 어법·낱말이 어색한 곳(d에서 ①[[표현]] ~ ⑤[[표현]]).
+- d는 본문과 같은 소재와 문법으로 새로 쓴 영어 글(5~8문장, 중학생이 읽을 수 있는 낱말). 발문(q)과 해설은 한국어.
+- think: 글을 읽고 까닭이나 자기 생각을 쉬운 영어 한두 문장으로 쓰게 해.`,
+  so:`- csat 유형(서로 다르게 골라): 새로운 사례에 개념 적용, 표 해석, 두 사람의 주장 비교, (가)(나) 구별, 원인과 결과 추론.
+- think: 사례나 자료를 보고 개념을 근거로 판단하고 까닭을 쓰게 해.`,
+  hi:`- csat 유형(서로 다르게 골라): 설명을 읽고 인물·사건·제도 알아맞힌 뒤 그 특징 고르기, 앞뒤 사건 추론, (가)(나) 시기 비교, 원인·결과·의의 추론.
+- 실제 역사 내용에 "가상"이라는 말을 붙이지 마. 사료를 지어내지 마. d는 교과서 내용을 풀어 쓴 설명이나 학생들의 가상 대화로만 써.
+- think: 사건의 원인과 영향을 연결해 까닭을 쓰게 해.`,
+  sc:`- csat 유형(서로 다르게 골라): 실험 설계와 결과 해석(표), 조건을 바꾸면 어떻게 될지 예측, 일상 현상에 원리 적용, 변인 통제 찾기.
+- 표의 숫자는 원리와 어긋나지 않게 하고, 답이 표와 원리만으로 정해지게 해.
+- think: 결과를 예측하고 과학 원리로 까닭을 쓰게 해.`,
+  etc:`- csat 유형(서로 다르게 골라): 새로운 사례에 개념 적용, 자료 해석, 두 개념 비교, 원인과 결과 추론.
+- think: 사례를 보고 개념을 근거로 까닭을 쓰게 해.`};
+const HGEN=(sj,text,had)=>`${text?'아래 글은 한국 중학생의':'첨부한 사진은 한국 중학생의'} ${SUBJ[sj]} 교과서 내용이야. 너는 중학교 ${SUBJ[sj]} 시험을 오래 낸 출제 교사야. 외우기만 해서는 못 풀고, 이해하고 따져 봐야 풀리는 심화 문제를 만들어 줘.
+${HGUIDE[sj]}
+공통 규칙:
+- 개념과 지식은 교과서 범위 안에서만. 다만 사례·상황·자료는 새로 만들어도 돼. 그럴 땐 "학생 A", "어떤 지역"처럼 가상인 게 드러나게 하고, 실제 통계나 기록인 척하지 마.
+- 교과서 문장을 그대로 옮겨 묻지 마. 배운 개념을 새로운 상황에 써 보게 해.
+- 정답은 반드시 하나로 정해져야 해. 오답은 학생이 자주 하는 오해로 그럴듯하게, 그러나 분명히 틀리게. 선택지 길이와 말투를 비슷하게 맞춰.
+- "모두 맞다", "정답 없음" 같은 선택지 금지. 해설에 선택지 번호를 쓰지 마.
+- mc 4개: {"q":"발문","c":[선택지 5개],"a":정답 번호 1~5,"why":"정답인 까닭 1~2문장","w":[선택지마다 틀린 까닭 짧게, 정답 자리는 ""]}. "옳지 않은 것" 문제는 1개까지.
+- csat 4개: 자료를 읽고 푸는 수능 형식. d는 자료 글(줄바꿈은 \\n), tb는 표([[머리 칸들],[줄],...], 없으면 []). 둘 중 하나는 꼭 있어야 해. 표는 d에 글로 그리지 말고 tb에 넣어.
+  ${sj==='en'?'네 문제 모두 mc처럼 c, a, why, w를 써.':'2개는 <보기>형: c, a, w 대신 "v":[[진술, 맞으면 1 틀리면 0, 까닭] 정확히 3개]. 진술마다 자료를 해석해야 판단할 수 있게 하고, 1과 0을 섞어. q는 "다음 자료에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?"처럼 써. 나머지 2개는 mc처럼 c, a, why, w.'}
+- think 1개: {"q":"질문","d":"자료 글","tb":[],"p":[채점 핵심 2~3개],"m":"모범 답안 2~3문장"}.
+- 계산이 필요한 문제는 먼저 끝까지 풀어 보고 답이 맞는지 확인한 뒤 써.
+- 해설은 친근한 해요체로 짧게.${had&&had.length?'\n- 이미 낸 문제와 겹치지 않게:\n'+had.map(x=>'  · '+x).join('\n'):''}
+설명 없이 JSON만 답해:
+{"mc":[{"q":"","c":["","","","",""],"a":1,"why":"","w":["","","","",""]}],"csat":[${sj==='en'?'':'{"q":"","d":"","tb":[],"v":[["",1,""],["",0,""],["",1,""]],"why":""},'}{"q":"","d":"","tb":[],"c":["","","","",""],"a":1,"why":"","w":["","","","",""]}],"think":[{"q":"","d":"","tb":[],"p":[""],"m":""}]}${text?'\n\n글:\n'+text.slice(0,11000):''}`;
+/* 정답을 모르는 채로 다시 풀어 보게 해요. 답이 어긋나거나 애매한 문제는 버려요 */
+const CHECK=(items,key,sj)=>`중학교 ${SUBJ[sj]} 시험 문제를 학생들에게 내기 전에 검토해 줘. 정답표 없이 직접 풀어.
+배운 내용:
+${key.map(k=>'- '+k).join('\n')}
+
+${items.map((it,k)=>`[${k+1}] ${it.q}${matText(it)}\n${it.v?it.v.map((v,i)=>`${KO3[i]}. ${v[0]}`).join('\n'):it.c.map((c,i)=>`${i+1}) ${c}`).join('\n')}`).join('\n\n')}
+
+문항마다:
+- think: 풀이 한 줄. 계산이 있으면 직접 계산해.
+- a: 선택지 문제면 정답 번호. <보기> 문제면 ㄱ, ㄴ, ㄷ이 각각 맞으면 1 틀리면 0으로 [1,0,1]처럼.
+- bad: 정답이 둘 이상이거나 없거나, 자료만으로 판단할 수 없거나, 사실이 틀렸으면 1. 문제없으면 0.
+- why: 학생에게 보여 줄 정답 풀이. 친근한 해요체로 1~2문장, 선택지 번호는 쓰지 마.
+JSON만 답해: {"r":[{"no":1,"think":"","a":1,"bad":0,"why":""}]}`;
+const KO3=['ㄱ','ㄴ','ㄷ'],CIRC=['①','②','③','④','⑤'];
+const matText=it=>(it.d?'\n자료: '+it.d:'')+(it.tb&&it.tb.length?'\n표:\n'+it.tb.map(r=>r.join(' | ')).join('\n'):'');
+
 /* ---------- 예시 단원 (AI 없이도 바로 체험) ---------- */
+const SAMPLE_HARD=()=>[
+    {t:'mc',q:'광합성에 대한 설명으로 옳은 것은?',c:['밤에 가장 활발하게 일어난다.','산소를 써서 이산화 탄소를 내보낸다.','빛에너지를 이용해 포도당을 만든다.','뿌리 세포의 엽록체에서 주로 일어난다.','만들어진 포도당은 모두 바로 밖으로 나간다.'],a:2,why:'광합성은 빛에너지로 이산화 탄소와 물을 포도당과 산소로 바꾸는 과정이에요.',x:['빛이 있어야 일어나니 밤에는 거의 일어나지 않아요.','이건 호흡에서 일어나는 기체 교환이에요.','','엽록체는 주로 잎의 세포에 있어요.','포도당은 녹말로 바뀌어 저장되기도 해요.']},
+    {t:'csat',q:'다음은 학생 A가 빛의 세기에 따른 광합성량을 알아본 결과이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?',d:'같은 크기의 검정말을 물에 넣고, 온도와 이산화 탄소의 양은 똑같이 한 채 빛의 세기만 바꾸어 1분 동안 생긴 기포 수를 세었다.',tb:[['빛의 세기','약함','보통','강함','매우 강함'],['기포 수(개)','8','17','25','25']],
+      v:[['기포에 들어 있는 기체는 주로 산소이다.',true,'광합성으로 생겨 밖으로 나오는 기체는 산소예요.'],['빛의 세기를 계속 늘리면 기포 수도 계속 늘어난다.',false,'강함과 매우 강함에서 똑같이 25개예요. 어느 정도부터는 더 늘지 않아요.'],['이 실험에서 일부러 다르게 한 조건은 빛의 세기이다.',true,'온도와 이산화 탄소의 양은 같게 하고 빛의 세기만 바꿨어요.']],
+      c:['ㄱ','ㄴ','ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],a:2,why:'기포 수는 광합성량을 보여 줘요. 빛이 세질수록 늘다가 일정해져요.',x:[]},
+    {t:'think',q:'학생 B는 어항 속 물풀에 하루 종일 아주 강한 빛을 비추었지만, 어느 순간부터 기포가 더 늘지 않았다. 빛을 더 세게 하지 않고 광합성량을 늘릴 방법을 한 가지 쓰고, 그 까닭을 설명하시오.',d:'',tb:[],p:['물속 이산화 탄소를 늘린다는 방법을 썼다','이산화 탄소가 광합성의 재료라는 까닭을 썼다'],m:'물에 이산화 탄소를 더 넣어 준다. 이산화 탄소는 광합성에 필요한 재료이므로, 빛이 충분할 때 재료가 늘면 광합성량도 늘어날 수 있다.'}];
 const SAMPLE=()=>({id:'s'+Date.now(),name:'예시: 광합성',subj:'sc',made:today(),hist:[],
   key:['광합성은 식물이 빛에너지를 이용해 이산화 탄소와 물로 포도당과 산소를 만드는 과정이에요.','광합성은 잎의 세포 속 엽록체에서 일어나요.','광합성에 필요한 것: 빛, 이산화 탄소, 물','광합성으로 만든 포도당은 녹말로 바뀌어 저장되기도 해요.','빛이 셀수록 광합성량이 늘다가, 어느 정도 이상에서는 더 늘지 않아요.'],
   items:[
@@ -1788,14 +1863,18 @@ const SAMPLE=()=>({id:'s'+Date.now(),name:'예시: 광합성',subj:'sc',made:tod
     {t:'ox',s:'광합성 결과 포도당과 산소가 만들어진다.',ok:true,why:'광합성의 산물은 포도당과 산소예요.'},
     {t:'ox',s:'빛이 강해질수록 광합성량은 끝없이 늘어난다.',ok:false,why:'어느 정도 이상이면 더 늘지 않아요.'},
     {t:'order',q:'잎에서 녹말이 만들어지는지 알아보는 실험 순서',s:['식물을 하루 동안 어두운 곳에 둔다','잎의 일부를 은박지로 가리고 빛을 쪼인다','잎을 따서 에탄올에 넣고 물중탕한다','아이오딘-아이오딘화 칼륨 용액을 떨어뜨린다']},
-    {t:'essay',q:'광합성에 필요한 물질 두 가지와 광합성으로 만들어지는 물질 두 가지를 쓰시오.',p:['필요한 물질: 이산화 탄소와 물','만들어지는 물질: 포도당과 산소'],m:'광합성에는 이산화 탄소와 물이 필요하고, 그 결과 포도당과 산소가 만들어진다.'}
+    {t:'essay',q:'광합성에 필요한 물질 두 가지와 광합성으로 만들어지는 물질 두 가지를 쓰시오.',p:['필요한 물질: 이산화 탄소와 물','만들어지는 물질: 포도당과 산소'],m:'광합성에는 이산화 탄소와 물이 필요하고, 그 결과 포도당과 산소가 만들어진다.'},
+    ...SAMPLE_HARD()
   ]});
 
 let sets=store.get('sets',null);if(!sets||!sets.length){sets=[SAMPLE()];store.set('sets',sets)}
+/* 예전에 받은 예시 단원에도 심화 문제를 붙여요 */
+sets.forEach(s=>{if(s.name==='예시: 광합성'&&!s.items.some(i=>isHard(i.t)))s.items.push(...SAMPLE_HARD())});
 let curId=store.get('cur',sets[0].id);
 const curSet=()=>sets.find(s=>s.id===curId)||sets[0];
 const save=()=>{store.set('sets',sets);store.set('cur',curId)};
-let settings=Object.assign({subj:'sc',types:{blank:1,ox:1,order:1,essay:1},shuffle:true},store.get('settings',{}));
+let settings=Object.assign({subj:'sc',shuffle:true},store.get('settings',{}));
+settings.types=Object.assign({blank:1,ox:1,order:1,essay:1,mc:1,csat:1,think:1},settings.types);
 let step=1,quiz=[],cur=0,quizHist=null,graded=false;
 
 /* ---------- 화면 이동 ---------- */
@@ -1826,16 +1905,68 @@ const normSet=(r,sj,name)=>{const items=[];
   arr(r&&r.essay).forEach(o=>{if(!o||!str(o.q))return;items.push({t:'essay',q:str(o.q),p:arr(o.p).map(str).filter(Boolean),m:str(o.m)})});
   return{id:'s'+Date.now(),name:name||str(r&&r.title)||SUBJ[sj]+' '+today(),subj:sj,made:today(),hist:[],key:arr(r&&r.key).map(str).filter(Boolean),items}};
 
+/* <보기> 문제의 선택지는 앱이 직접 만들어요: 맞는 진술에서 정답이 저절로 정해져서 어긋날 일이 없어요 */
+const bogiChoices=v=>{const all=['0','1','2','01','02','12','012'],right=v.map((x,i)=>x[1]?i:'').join('');if(!right)return null;
+  const pick=[right,...shuffle(all.filter(x=>x!==right)).slice(0,4)].sort((a,b)=>all.indexOf(a)-all.indexOf(b));
+  return{c:pick.map(x=>[...x].map(i=>KO3[i]).join(', ')),a:pick.indexOf(right)}};
+const normHard=r=>{const out=[];
+  const mat=o=>({d:str(o.d),tb:arr(o.tb).filter(x=>Array.isArray(x)&&x.length).map(x=>x.map(str))});
+  const add=(t,o)=>{if(!o||!str(o.q))return;const it={t,q:str(o.q),...mat(o),why:str(o.why),x:[]}; /* x: 선택지마다 틀린 까닭 (w는 틀린 횟수라 쓰면 안 돼요) */
+    if(t==='csat'&&!it.d&&!it.tb.length)return;
+    if(Array.isArray(o.v)&&o.v.length){it.v=o.v.map(x=>[str(x&&x[0]).replace(/^[ㄱㄴㄷ]\s*[.:]\s*/,''),x&&(x[1]===1||x[1]===true||x[1]==='1'),str(x&&x[2])]);
+      const b=it.v.length===3&&it.v.every(x=>x[0])&&bogiChoices(it.v);if(b)out.push({...it,...b});return}
+    let c=arr(o.c).map(x=>str(x).replace(/^(?:[①-⑤]\s*|[1-5][.)]\s+)/,'')),a=+o.a-1,w=arr(o.w).map(str);
+    if(c.length!==5||!(a>=0&&a<5))return;
+    const inText=/[①-⑤]/.test(it.d+it.q);
+    if(!inText){if(c.some(x=>!x)||new Set(c).size<5)return;
+      /* AI는 정답을 앞 번호에 몰아 두는 버릇이 있어 앱이 섞어요 (숫자 선택지는 그대로) */
+      if(!c.every(x=>/^\d/.test(x))){const p=shuffle([0,1,2,3,4]);c=p.map(i=>c[i]);w=p.map(i=>w[i]||'');a=p.indexOf(a)}}
+    out.push({...it,c,a,x:w})};
+  arr(r&&r.mc).forEach(o=>add('mc',o));arr(r&&r.csat).forEach(o=>add('csat',o));
+  arr(r&&r.think).forEach(o=>{if(o&&str(o.q)&&arr(o.p).length)out.push({t:'think',q:str(o.q),...mat(o),p:arr(o.p).map(str).filter(Boolean),m:str(o.m)})});
+  return out};
+const checkHard=async(items,key,sj)=>{const l=items.filter(i=>isMc(i.t));if(!l.length)return items;
+  const ask=()=>sample.json(CHECK(l,key,sj),{modelTier:'complex'});
+  const r=await ask().catch(e=>{if(e&&e.code)throw e;return ask()});const a=arr(r&&r.r);
+  const good=new Set(l.filter((it,k)=>{const m=a.find(x=>+x.no===k+1);if(!m||+m.bad)return false;
+    const same=it.v?Array.isArray(m.a)&&it.v.every((v,i)=>!!+m.a[i]===v[1]):+m.a===it.a+1;
+    if(same&&str(m.why))it.why=str(m.why); /* 직접 풀어 본 쪽의 풀이가 더 믿을 만해요 */
+    return same}));
+  return items.filter(i=>!isMc(i.t)||good.has(i))};
+/* 사진이 없는 예전 단원은 핵심 정리와 기본 문제를 글로 넘겨요 */
+const srcText=s=>s.key.join('\n')+'\n'+s.items.map(i=>i.t==='blank'?i.s.replace('____',i.a):i.t==='ox'?(i.ok?i.s:i.why):i.t==='order'?i.q+': '+i.s.join(' → '):i.t==='essay'?i.q+' '+i.m:'').filter(Boolean).join('\n');
+const HARD_MAX=36,hardJob={};
+/* 답이 길어 중간에 끊겨도 다 만들어진 문제는 살려요 */
+const looseJson=t=>{t=String(t||'').replace(/```[a-z]*\n?|```/g,'');const i=t.indexOf('{'),j=t.lastIndexOf('}');
+  try{return JSON.parse(t.slice(i,j+1))}catch(_){}
+  const out={};let sec='',dep=0,from=-1,q=false;
+  for(let k=i+1;k>0&&k<t.length;k++){const c=t[k];if(q){if(c==='\\')k++;else if(c==='"')q=false;continue}
+    if(c==='"'){if(!dep){const m=/^"(mc|csat|think)"\s*:/.exec(t.slice(k,k+12));if(m)sec=m[1]}q=true;continue}
+    if(c==='{'){if(!dep++)from=k}
+    else if(c==='}'&&dep&&!--dep&&sec){try{(out[sec]=out[sec]||[]).push(JSON.parse(t.slice(from,k+1)))}catch(_){}}}
+  return out};
+const hardGen=async(sj,text,images,had)=>looseJson((await sample(HGEN(sj,text,had),{images,modelTier:'complex'})).text);
+const addHard=async(s,gen)=>{const st=hardJob[s.id]={on:true,msg:'심화 문제를 만들고 정답을 확인하는 중… 1~2분쯤 걸려요. 기본 문제를 먼저 풀어도 돼요.'};
+  const show=()=>{if(step===2&&curSet()===s)renderSet()};show();
+  try{const made=normHard(await gen);if(!made.length)throw new Error('심화 문제를 만들지 못했어요. 다시 눌러 주세요.');
+    const ok=await checkHard(made,s.key,s.subj),cut=made.length-ok.length;
+    if(!ok.some(i=>isMc(i.t)))throw new Error('정답이 분명한 문제가 나오지 않았어요. 다시 눌러 주세요.');
+    s.items.push(...ok);save();st.msg=`심화 문제 ${ok.length}개를 넣었어요.`+(cut?` 답이 애매한 ${cut}개는 뺐어요.`:'')}
+  catch(e){st.msg=errMsg(e);st.bad=true}
+  st.on=false;show()};
+
 const makeSet=async({files=[],text=''})=>{
   if(!sample){upmsg('이 화면에서는 AI 기능을 쓸 수 없어요.',1);return}
   try{
     busy('교과서 읽고 문제 만드는 중… 30초~1분쯤 걸려요');
     const images=await Promise.all(files.slice(0,4).map(shrink));
-    const r=await sample.json(GEN(settings.subj,text),{images,modelTier:'complex'});
-    const set=normSet(r,settings.subj,$('#tb_setName').value.trim());
+    /* 기본과 심화를 같이 부탁하고, 기본이 나오면 먼저 보여 줘요 */
+    const sj=settings.subj;const hard=hardGen(sj,text,images);hard.catch(()=>{});
+    const r=await sample.json(GEN(sj,text),{images,modelTier:'complex'});
+    const set=normSet(r,sj,$('#tb_setName').value.trim());
     if(!set.items.length)throw new Error('문제를 만들지 못했어요. 글씨가 잘 보이게 다시 찍어 볼까요?');
     sets.unshift(set);curId=set.id;save();$('#tb_setName').value='';$('#tb_paste').value='';$('#tb_file').value='';
-    upmsg(`문제 ${set.items.length}개를 만들었어요!`+(files.length>4?' (사진은 앞의 4장만 썼어요)':''));busy();go(2);
+    upmsg(`문제 ${set.items.length}개를 만들었어요!`+(files.length>4?' (사진은 앞의 4장만 썼어요)':''));busy();go(2);addHard(set,hard);
   }catch(e){busy();upmsg(errMsg(e),1)}};
 
 /* ---------- 2. 단원 정리 ---------- */
@@ -1845,7 +1976,11 @@ const renderSet=()=>{const s=curSet();
   const cnt=t=>s.items.filter(i=>i.t===t).length;
   $('#tb_setMeta').textContent=`${SUBJ[s.subj]||''} · ${s.made} 만듦 · 문제 ${s.items.length}개`;
   $('#tb_keyList').innerHTML=s.key.length?s.key.map(k=>`<li>${esc(k)}</li>`).join(''):'<li>핵심 정리가 없어요</li>';
-  $('#tb_typeSeg').innerHTML=Object.entries(TYPES).map(([k,v])=>{const n=cnt(k);return `<button data-t="${k}" class="${settings.types[k]&&n?'on':''}" ${n?'':'disabled'} aria-pressed="${!!(settings.types[k]&&n)}">${v}<span class="c">${n}</span></button>`}).join('');
+  const seg=T=>Object.entries(T).map(([k,v])=>{const n=cnt(k);return `<button data-t="${k}" class="${settings.types[k]&&n?'on':''}" ${n?'':'disabled'} aria-pressed="${!!(settings.types[k]&&n)}">${v}<span class="c">${n}</span></button>`}).join('');
+  $('#tb_typeSeg').innerHTML=seg(BASIC);$('#tb_hardSeg').innerHTML=seg(HARD);
+  const nh=s.items.filter(i=>isHard(i.t)).length,j=hardJob[s.id];
+  $('#tb_hardBtn').hidden=nh>=HARD_MAX;$('#tb_hardBtn').disabled=!!(j&&j.on);$('#tb_hardBtn').textContent=j&&j.on?'만드는 중…':nh?'심화 문제 더 만들기':'심화 문제 만들기';
+  $('#tb_hardMsg').innerHTML=j?(j.bad?`<span class="warn">${esc(j.msg)}</span>`:esc(j.msg)):'';
   $('#tb_shuf').checked=!!settings.shuffle;
   const wn=s.items.filter(i=>i.w>0).length;$('#tb_wrongOnly').textContent=`자주 틀린 문제만 (${wn})`;$('#tb_wrongOnly').disabled=!wn;
   $('#tb_start').disabled=!pickItems().length;
@@ -1853,14 +1988,19 @@ const renderSet=()=>{const s=curSet();
   $('#tb_delSet').disabled=sets.length<2};
 const pickItems=()=>{const s=curSet();return s.items.map((it,k)=>({it,k})).filter(o=>settings.types[o.it.t])};
 const makeQuiz=list=>{const by=t=>list.filter(o=>o.it.t===t);
-  quiz=['blank','ox','order','essay'].flatMap(t=>{const l=by(t);return settings.shuffle?shuffle(l.slice()):l})
+  quiz=['blank','ox','order','mc','csat','essay','think'].flatMap(t=>{const l=by(t);return settings.shuffle?shuffle(l.slice()):l})
     .map(o=>({k:o.k,t:o.it.t,strokes:[],pick:null,ord:[],perm:o.it.t==='order'?shuffle(o.it.s.map((_,i)=>i)):null,res:null}));
   cur=0;quizHist=null;graded=false;enableSteps();go(3)};
 
 /* ---------- 3. 문제 풀기 ---------- */
 const itemOf=q=>curSet().items[q.k];
 const gapHtml=s=>esc(s).replace('____','<span class="gap">?</span>');
-const isDone=q=>q.t==='ox'?q.pick!=null:q.t==='order'?q.ord.length===itemOf(q).s.length:hasAns(q);
+const richHtml=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<u>$1</u>').replace(/_{2,}/g,'<span class="gap">?</span>').replace(/\n/g,'<br>');
+/* "옳지 않은 것"은 시험지처럼 밑줄 */
+const askHtml=s=>richHtml(s).replace(/(옳지 않은|적절하지 않은|알맞지 않은|관계없는|관계 없는|틀린|어색한)(?= )/g,'<u>$1</u>');
+const matHtml=it=>(it.d||(it.tb&&it.tb.length)?`<div class="mat">${it.d?`<p>${richHtml(it.d)}</p>`:''}${it.tb&&it.tb.length?`<div class="tw"><table>${it.tb.map((r,i)=>`<tr>${r.map((c,j)=>i===0||j===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`:''}</div>`:'')
+  +(it.v?`<div class="mat bogi"><b>보기</b>${it.v.map((v,i)=>`<div><i>${KO3[i]}.</i>${esc(v[0])}</div>`).join('')}</div>`:'');
+const isDone=q=>q.t==='ox'||isMc(q.t)?q.pick!=null:q.t==='order'?q.ord.length===itemOf(q).s.length:hasAns(q);
 const hasAns=q=>hasInk(q.strokes);
 let qpad=null;
 const renderDots=()=>{$('#tb_dots').innerHTML=quiz.map((q,i)=>`<button data-q="${i}" class="${isDone(q)?'done':''} ${i===cur?'cur':''}" aria-label="${i+1}번 문제">${i+1}</button>`).join('')};
@@ -1870,8 +2010,10 @@ const showQ=()=>{const q=quiz[cur];if(!q)return;const it=itemOf(q),sj=curSet().s
   if(q.t==='blank'){$('#tb_qhint').textContent=sj==='en'?'빈칸에 알맞은 영어를 쓰세요':'빈칸에 알맞은 말을 쓰세요';
     body.innerHTML=`<div class="qtext">${gapHtml(it.s)}</div><div id="tb_padSlot"></div>`;
     qpad=makePad($('#tb_padSlot'),{get:()=>q.strokes,cls:'sm',ph:'여기에 애플펜슬로 써 보세요'},renderDots)}
-  else if(q.t==='essay'){$('#tb_qhint').textContent='손글씨로 설명을 써 보세요. 날려 써도 괜찮아요';
-    body.innerHTML=`<div class="qtext sm">${esc(it.q)}</div><div id="tb_padSlot"></div>`;
+  else if(isMc(q.t)){$('#tb_qhint').textContent=q.t==='csat'?'자료를 읽고 알맞은 답을 하나 골라요':'알맞은 답을 하나 골라요';
+    body.innerHTML=`<div class="qtext sm">${askHtml(it.q)}</div>${matHtml(it)}<div class="ordlist">${it.c.map((c,k)=>`<button class="ordb mcb ${q.pick===k?'on':''}" data-mc="${k}" aria-pressed="${q.pick===k}"><span class="num">${k+1}</span><span>${richHtml(c)}</span></button>`).join('')}</div>`}
+  else if(q.t==='essay'||q.t==='think'){$('#tb_qhint').textContent=q.t==='think'?'까닭이 드러나게 손글씨로 써 보세요':'손글씨로 설명을 써 보세요. 날려 써도 괜찮아요';
+    body.innerHTML=`<div class="qtext sm">${esc(it.q)}</div>${matHtml(it)}<div id="tb_padSlot"></div>`;
     qpad=makePad($('#tb_padSlot'),{get:()=>q.strokes,cls:'tall',ph:'여기에 답을 써요. 줄이 모자라면 작게 써도 돼요'},renderDots)}
   else if(q.t==='ox'){$('#tb_qhint').textContent='맞으면 O, 틀리면 X를 눌러요';
     body.innerHTML=`<div class="qtext">${esc(it.s)}</div><div class="oxrow"><button class="oxb ${q.pick===true?'on':''}" data-ox="1"><span class="big">O</span>맞아요</button><button class="oxb ${q.pick===false?'on':''}" data-ox="0"><span class="big">X</span>틀려요</button></div>`}
@@ -1896,7 +2038,7 @@ ${items.map((o,k)=>`${k+1}) 문장: ${o.it.s} / 정답: ${o.it.a}${o.it.alt.leng
 note: 오답이면 짧은 한 줄 이유, 정답이면 "".
 JSON만 답해: {"results":[{"no":1,"correct":true,"note":""}]}`;
 const ESSAY=(it,sj)=>`첨부한 이미지는 중학생이 애플펜슬로 쓴 ${SUBJ[sj]} 서술형 답안이야.
-문제: ${it.q}
+문제: ${it.q}${matText(it)}
 채점 기준(핵심 내용):
 ${it.p.map((p,k)=>`${k+1}) ${p}`).join('\n')}
 모범 답안: ${it.m}
@@ -1912,6 +2054,7 @@ const SELF='직접 채점: 정답과 비교해서 동그라미/빗금을 눌러 
 
 const grade=async()=>{if(!quiz.length)return;const sj=curSet().subj;const blanks=[],essays=[];
   for(const q of quiz){const it=itemOf(q);q.img=null;
+    if(isMc(q.t)){q.res=q.pick==null?{ok:false,note:'고르지 않았어요'}:{ok:q.pick===it.a};continue}
     if(q.t==='ox'){q.res=q.pick==null?{ok:false,note:'고르지 않았어요'}:{ok:q.pick===it.ok,note:it.why};continue}
     if(q.t==='order'){if(q.ord.length<it.s.length){q.res={ok:false,note:'순서를 다 고르지 않았어요'};continue}
       const right=q.ord.filter((v,i)=>v===i).length;q.res={ok:right===it.s.length,note:right===it.s.length?'':`${it.s.length}개 중 ${right}개가 제자리예요`};continue}
@@ -1963,15 +2106,19 @@ const renderRes=()=>{const n=quiz.length,ok=okCount(),un=quiz.filter(q=>q.res&&q
   $('#tb_res').innerHTML=quiz.map((q,i)=>{const it=itemOf(q),r=q.res||{};let b='';
     if(q.t==='blank')b=`<div class="w">${i+1}. ${esc(it.s).replace('____',`<span class="fill">${esc(it.a)}</span>`)}</div>
       <div class="a">${r.read?`AI가 읽은 내 답 <b>${esc(r.read)}</b> · `:''}정답 <b>${esc(it.a)}</b>${it.alt.length?` (${esc(it.alt.join(', '))}도 정답)`:''}</div>`;
+    else if(isMc(q.t)){const no=k=>`${CIRC[k]} ${richHtml(it.c[k])}`,wr=q.pick!=null&&q.pick!==it.a;
+      const why=(it.v?it.v.map((v,k)=>`<div><b>${KO3[k]}</b> ${v[1]?'맞아요':'틀려요'}. ${esc(v[2])}</div>`).join(''):wr&&it.x&&it.x[q.pick]?`<div><b>내가 고른 답</b> ${esc(it.x[q.pick])}</div>`:'')+(it.why?`<div><b>${it.v?'핵심':'정답 풀이'}</b> ${esc(it.why)}</div>`:'');
+      b=`<div class="w">${i+1}. ${askHtml(it.q)}</div><div class="cl">${wr?`<div class="n">내 답 ${no(q.pick)}</div>`:''}<div class="y">정답 ${no(it.a)}</div></div>${why?`<div class="whybox">${why}</div>`:''}
+      <details><summary>문제 다시 보기</summary>${matHtml(it)}<div class="cl">${it.c.map((_,k)=>`<div>${no(k)}</div>`).join('')}</div></details>`}
     else if(q.t==='ox')b=`<div class="w">${i+1}. ${esc(it.s)}</div><div class="a">내 답 <b>${q.pick==null?'-':q.pick?'O':'X'}</b> · 정답 <b>${it.ok?'O':'X'}</b></div>`;
     else if(q.t==='order')b=`<div class="w">${i+1}. ${esc(it.q)}</div><div class="a">바른 순서</div><ol class="olist">${it.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
       ${r.ok!==true&&q.ord.length?`<div class="a">내가 고른 순서</div><ol class="olist">${q.ord.map(k=>`<li>${esc(it.s[k])}</li>`).join('')}</ol>`:''}`;
-    else b=`<div class="w">${i+1}. ${esc(it.q)}</div>${r.part?`<div class="part">${esc(r.part)}</div>`:''}
+    else b=`<div class="w">${i+1}. ${esc(it.q)}</div>${it.d||it.tb&&it.tb.length?`<details><summary>자료 다시 보기</summary>${matHtml(it)}</details>`:''}${r.part?`<div class="part">${esc(r.part)}</div>`:''}
       <ul class="pts">${it.p.map((p,k)=>`<li class="${r.hit?(r.hit[k]?'y':'n'):''}">${esc(p)}</li>`).join('')}</ul>
       ${r.read?`<div class="a">AI가 읽은 내 답: ${esc(r.read)}</div>`:''}${r.tip?`<div class="tip">${esc(r.tip)}</div>`:''}<div class="model"><b>모범 답안</b> ${esc(it.m)}</div>`;
     const showNote=r.note&&(r.ok!==true||q.t==='ox');
     return `<li><button class="mk" data-mk="${i}" aria-label="${i+1}번 정답 오답 바꾸기">${r.ok===true?O:r.ok===false?X:Q}</button>
-      <div><span class="tg">${TYPES[q.t]}</span>${b}${showNote?`<div class="nt" style="${r.ok===true?'color:var(--mute)':''}">${esc(r.note)}</div>`:''}${q.img?`<img class="ink ${q.t==='essay'?'tall':''}" src="${q.img}" alt="${i+1}번 내 글씨">`:''}</div></li>`}).join('')};
+      <div><span class="tg">${TYPES[q.t]}</span>${b}${showNote?`<div class="nt" style="${r.ok===true?'color:var(--mute)':''}">${esc(r.note)}</div>`:''}${q.img?`<img class="ink ${q.t==='essay'||q.t==='think'?'tall':''}" src="${q.img}" alt="${i+1}번 내 글씨">`:''}</div></li>`}).join('')};
 
 /* ---------- 이벤트 ---------- */
 $('#bookApp .steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.go)});
@@ -1982,11 +2129,15 @@ $('#tb_setSel').addEventListener('change',e=>{curId=e.target.value;save();render
 $('#tb_delSet').addEventListener('click',e=>{const b=e.currentTarget;if(sets.length<2)return;
   if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 지울까요?';setTimeout(()=>{delete b.dataset.c;b.textContent='삭제'},3000);return}
   delete b.dataset.c;b.textContent='삭제';sets=sets.filter(s=>s.id!==curId);curId=sets[0].id;save();renderSet()});
-$('#tb_typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;settings.types[b.dataset.t]=settings.types[b.dataset.t]?0:1;store.set('settings',settings);renderSet()});
+['#tb_typeSeg','#tb_hardSeg'].forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;settings.types[b.dataset.t]=settings.types[b.dataset.t]?0:1;store.set('settings',settings);renderSet()}));
+$('#tb_hardBtn').addEventListener('click',()=>{const s=curSet();if(hardJob[s.id]&&hardJob[s.id].on)return;
+  if(!sample){hardJob[s.id]={bad:true,msg:'이 화면에서는 AI 기능을 쓸 수 없어요.'};renderSet();return}
+  addHard(s,hardGen(s.subj,srcText(s),[],s.items.filter(i=>isHard(i.t)).map(i=>i.q.slice(0,70)+(i.d?' / '+i.d.slice(0,50):''))))});
 $('#tb_shuf').addEventListener('change',e=>{settings.shuffle=e.target.checked;store.set('settings',settings)});
 $('#tb_start').addEventListener('click',()=>{const l=pickItems();if(l.length)makeQuiz(l)});
 $('#tb_wrongOnly').addEventListener('click',()=>{const s=curSet();const l=s.items.map((it,k)=>({it,k})).filter(o=>o.it.w>0).sort((a,b)=>b.it.w-a.it.w);if(l.length)makeQuiz(l)});
 $('#tb_qbody').addEventListener('click',e=>{const q=quiz[cur];if(!q)return;
+  const mc=e.target.closest('[data-mc]');if(mc){q.pick=+mc.dataset.mc;showQ();return}
   const ox=e.target.closest('[data-ox]');if(ox){q.pick=ox.dataset.ox==='1';showQ();return}
   const ob=e.target.closest('[data-k]');if(ob){const k=+ob.dataset.k,p=q.ord.indexOf(k);if(p>=0)q.ord.splice(p,1);else q.ord.push(k);showQ();return}
   if(e.target.closest('#tb_ordReset')){q.ord=[];showQ()}});
@@ -2016,7 +2167,7 @@ tbApi={
     if(!ss.length)return h+'<p class="note">교과서에서 자주 틀린 문제가 아직 없어요.</p>';
     return h+ss.map(x=>{const its=x.items.filter(i=>i.w>0).sort((a,b)=>b.w-a.w);
       return `<div class="ncard"><div><h3>${esc(x.name)}</h3><div class="meta">${SUBJ[x.subj]||''} · ${its.length}문제</div></div><div class="acts"><button class="red" data-tw="${esc(x.id)}">틀린 문제만 다시 풀기</button></div></div>
-      <ul class="wl" style="margin-top:0">${its.map(i=>`<li><span class="tg t">${TYPES[i.t]}</span>${esc(i.t==='blank'?i.s.replace('____','('+i.a+')'):i.t==='ox'?i.s:i.q)} <span class="bad">${+i.w}</span></li>`).join('')}</ul>`}).join('')},
+      <ul class="wl" style="margin-top:0">${its.map(i=>`<li><span class="tg t">${TYPES[i.t]}</span>${esc(i.t==='blank'?i.s.replace('____','('+i.a+')'):i.t==='ox'?i.s:i.q)+(isMc(i.t)?` <span class="note">정답: ${richHtml(i.c[i.a])||CIRC[i.a]}</span>`:'')} <span class="bad">${+i.w}</span></li>`).join('')}</ul>`}).join('')},
   startWrong(id){curId=id;save();const l=curSet().items.map((it,k)=>({it,k})).filter(o=>o.it.w>0).sort((a,b)=>b.it.w-a.it.w);if(!l.length)return;showApp('book');makeQuiz(l)}};
 }
 {const a=new URLSearchParams(location.search).get('app');if(a==='book'||a==='wrong'||a==='blank')showApp(a)}
